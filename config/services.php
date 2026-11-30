@@ -649,6 +649,7 @@ return static function (ContainerConfigurator $container) {
             service('doctrine.orm.entity_manager'),
             param('sylius_paypal.partner_attribution_id'),
             service('sylius.repository.payment_method'),
+            service('sylius.repository.channel'),
         ]);
 
     $services->alias(PayPalOnboardingPaymentMethodCreatorInterface::class, 'sylius_paypal.creator.onboarding_payment_method');

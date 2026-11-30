@@ -18,6 +18,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
+use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\Component\Core\Repository\PaymentMethodRepositoryInterface;
 use Sylius\Component\Payment\Model\GatewayConfig;
@@ -66,6 +68,9 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
     /** @var PaymentMethodRepositoryInterface<PaymentMethodInterface>&MockObject */
     private PaymentMethodRepositoryInterface&MockObject $paymentMethodRepository;
 
+    /** @var ChannelRepositoryInterface<ChannelInterface>&MockObject */
+    private ChannelRepositoryInterface&MockObject $channelRepository;
+
     /** @var array<string, PaymentMethodInterface> */
     private array $paymentMethods = [];
 
@@ -81,6 +86,7 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
         $this->paymentMethodRepository
             ->method('findOneBy')
             ->willReturnCallback(fn (array $criteria): ?PaymentMethodInterface => $this->paymentMethods[$criteria['code']] ?? null);
+        $this->channelRepository = $this->createMock(ChannelRepositoryInterface::class);
 
         $this->creator = new PayPalOnboardingPaymentMethodCreator(
             $this->gatewayFactory,
@@ -88,6 +94,7 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
             $this->entityManager,
             'sylius-ppcp4p-bn-code',
             $this->paymentMethodRepository,
+            $this->channelRepository,
         );
     }
 
@@ -159,6 +166,26 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
         $result = new SellerOnboardingResult('CLIENT-ID', 'CLIENT-SECRET', 'MERCHANT-ID', new OnboardingStatus(true, true));
 
         self::assertSame($paymentMethod, $this->creator->create($result, false));
+    }
+
+    #[Test]
+    public function it_makes_the_payment_method_available_in_every_channel(): void
+    {
+        [, $paymentMethod] = $this->mockFactories();
+        $firstChannel = $this->createStub(ChannelInterface::class);
+        $secondChannel = $this->createStub(ChannelInterface::class);
+        $this->channelRepository->method('findAll')->willReturn([$firstChannel, $secondChannel]);
+
+        $added = [];
+        $paymentMethod->expects(self::exactly(2))->method('addChannel')->willReturnCallback(
+            static function (ChannelInterface $channel) use (&$added): void {
+                $added[] = $channel;
+            },
+        );
+
+        $this->creator->create(new SellerOnboardingResult('CLIENT-ID', 'CLIENT-SECRET', 'MERCHANT-ID', new OnboardingStatus(true, true)), false);
+
+        self::assertSame([$firstChannel, $secondChannel], $added);
     }
 
     /** @param array<string, string> $capabilityStatuses */

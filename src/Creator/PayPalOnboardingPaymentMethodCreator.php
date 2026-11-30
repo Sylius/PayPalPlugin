@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Sylius\PayPalPlugin\Creator;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sylius\Component\Channel\Model\ChannelInterface;
+use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\Component\Core\Repository\PaymentMethodRepositoryInterface;
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
@@ -26,13 +28,17 @@ use Sylius\PayPalPlugin\Model\SellerOnboardingResult;
 
 final readonly class PayPalOnboardingPaymentMethodCreator implements PayPalOnboardingPaymentMethodCreatorInterface
 {
-    /** @param PaymentMethodRepositoryInterface<PaymentMethodInterface> $paymentMethodRepository */
+    /**
+     * @param PaymentMethodRepositoryInterface<PaymentMethodInterface> $paymentMethodRepository
+     * @param ChannelRepositoryInterface<ChannelInterface>|null $channelRepository
+     */
     public function __construct(
         private FactoryInterface $gatewayFactory,
         private FactoryInterface $paymentMethodFactory,
         private EntityManagerInterface $entityManager,
         private string $partnerAttributionId,
         private PaymentMethodRepositoryInterface $paymentMethodRepository,
+        private ?ChannelRepositoryInterface $channelRepository = null,
     ) {
     }
 
@@ -82,6 +88,10 @@ final readonly class PayPalOnboardingPaymentMethodCreator implements PayPalOnboa
         $paymentMethod->setName(null === $suffix ? self::PAYMENT_METHOD_NAME : sprintf('%s %d', self::PAYMENT_METHOD_NAME, $suffix));
         $paymentMethod->setDescription(self::PAYMENT_METHOD_DESCRIPTION);
         $paymentMethod->setPosition(0);
+
+        foreach ($this->channelRepository?->findAll() ?? [] as $channel) {
+            $paymentMethod->addChannel($channel);
+        }
 
         return $paymentMethod;
     }
