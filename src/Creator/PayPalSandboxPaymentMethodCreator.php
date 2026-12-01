@@ -16,17 +16,21 @@ namespace Sylius\PayPalPlugin\Creator;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Bundle\PayumBundle\Model\GatewayConfigInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
+use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 use Sylius\PayPalPlugin\DependencyInjection\SyliusPayPalExtension;
 use Sylius\PayPalPlugin\Model\PayPalGatewayConfig;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 
 /** @deprecated since Sylius/PayPalPlugin 2.2 and will be removed in Sylius/PayPalPlugin 3.0. */
 final readonly class PayPalSandboxPaymentMethodCreator implements PayPalSandboxPaymentMethodCreatorInterface
 {
+    /** @param RepositoryInterface<LocaleInterface>|null $localeRepository */
     public function __construct(
         private FactoryInterface $gatewayFactory,
         private FactoryInterface $paymentMethodFactory,
         private EntityManagerInterface $entityManager,
+        private ?RepositoryInterface $localeRepository = null,
     ) {
     }
 
@@ -73,6 +77,13 @@ final readonly class PayPalSandboxPaymentMethodCreator implements PayPalSandboxP
         $paymentMethod->setName(self::PAYMENT_METHOD_NAME);
         $paymentMethod->setDescription(self::PAYMENT_METHOD_DESCRIPTION);
         $paymentMethod->setPosition(0);
+
+        foreach ($this->localeRepository?->findAll() ?? [] as $locale) {
+            $paymentMethod->setCurrentLocale((string) $locale->getCode());
+            $paymentMethod->setFallbackLocale((string) $locale->getCode());
+            $paymentMethod->setName(self::PAYMENT_METHOD_NAME);
+            $paymentMethod->setDescription(self::PAYMENT_METHOD_DESCRIPTION);
+        }
 
         return $paymentMethod;
     }
