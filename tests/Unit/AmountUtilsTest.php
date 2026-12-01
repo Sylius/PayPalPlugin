@@ -68,4 +68,19 @@ final class AmountUtilsTest extends TestCase
         yield [100000, 'JPY'];
         yield [100, 'HUF'];
     }
+
+    public function test_it_rounds_an_amount_to_the_whole_units_of_a_currency_without_decimals(): void
+    {
+        self::assertSame(2000, AmountUtils::roundToCurrency(2029, 'JPY'));
+        self::assertSame(2100, AmountUtils::roundToCurrency(2050, 'JPY'));
+        self::assertSame(-2000, AmountUtils::roundToCurrency(-2029, 'HUF'));
+        self::assertSame(2029, AmountUtils::roundToCurrency(2029, 'USD'));
+    }
+
+    public function test_it_tells_whether_paypal_takes_decimals_for_a_currency(): void
+    {
+        self::assertTrue(AmountUtils::hasDecimals('USD'));
+        self::assertFalse(AmountUtils::hasDecimals('JPY'));
+        self::assertFalse(AmountUtils::hasDecimals('twd'));
+    }
 }

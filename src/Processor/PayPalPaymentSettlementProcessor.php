@@ -19,6 +19,7 @@ use Sylius\Abstraction\StateMachine\StateMachineInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\Component\Payment\PaymentTransitions;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Api\OrderDetailsApiInterface;
 use Sylius\PayPalPlugin\Model\PayPalAuthorization;
 use Sylius\PayPalPlugin\Model\PayPalCapture;
@@ -217,7 +218,10 @@ final readonly class PayPalPaymentSettlementProcessor implements PaymentSettleme
         string $payPalOrderId,
         PayPalCapture $capture,
     ): PayPalPaymentDetails {
-        if ($capture->amount() === $payment->getAmount() && $capture->currencyCode() === $payment->getCurrencyCode()) {
+        if (
+            $capture->currencyCode() === $payment->getCurrencyCode() &&
+            $capture->amount() === AmountUtils::roundToCurrency((int) $payment->getAmount(), (string) $payment->getCurrencyCode())
+        ) {
             return $details;
         }
 

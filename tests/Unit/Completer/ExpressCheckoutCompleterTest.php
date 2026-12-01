@@ -290,6 +290,20 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->completer->complete($this->payment);
     }
 
+    public function test_it_does_not_lower_the_approved_amount_to_the_same_whole_units_of_a_currency_without_decimals(): void
+    {
+        $this->givenAnAddressedOrderWithTotal(9960);
+        $this->order->method('getCurrencyCode')->willReturn('JPY');
+        $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
+
+        $this->updateOrderApi->expects(self::never())->method('update');
+        $this->order->expects(self::once())->method('removePayment')->with($this->payment);
+
+        $this->expectException(PaymentAmountMismatchException::class);
+
+        $this->completer->complete($this->payment);
+    }
+
     private function givenAnAddressedOrderWithTotal(int $total): void
     {
         $this->orderDetailsApi->method('get')->willReturn($this->payPalOrder());
