@@ -28,6 +28,7 @@ sylius_paypal:
     sandbox_connected_successfully: 'PayPal (Sandbox) wurde erfolgreich verbunden.'
     seller_onboarding_payments_not_receivable: 'Achtung: Sie können derzeit keine Zahlungen empfangen, da Ihr PayPal-Konto möglicherweise eingeschränkt ist. Bitte wenden Sie sich an den PayPal-Kundenservice oder besuchen Sie %paypal_url%, um weitere Informationen zu erhalten. Sobald das Problem gelöst ist, rufen Sie diese Seite einfach erneut auf, um den Onboarding-Status zu aktualisieren.'
     seller_onboarding_primary_email_not_confirmed: 'Achtung: Bitte bestätigen Sie Ihre E-Mail-Adresse auf %business_profile_url%, um Zahlungen zu empfangen! Sie können derzeit keine Zahlungen empfangen. Rufen Sie diese Seite danach einfach erneut auf, um den Onboarding-Status zu aktualisieren.'
+    seller_onboarding_vaulting_not_active: 'Sie können das Speichern von Zahlungsmethoden (Vaulting) nicht anbieten, da der Onboarding-Status dafür %status% lautet. Bitte wenden Sie sich für weitere Informationen an PayPal.'
     shipment_cannot_be_shipped: 'Diese Sendung kann nicht mehr versendet werden. Möglicherweise wurde sie in der Zwischenzeit bereits versendet.'
     something_went_wrong: 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.'
     three_d_secure_declined: 'Ihre Karte konnte nicht authentifiziert werden. Bitte verwenden Sie eine andere Zahlungsmethode.'
