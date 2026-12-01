@@ -17,6 +17,7 @@ use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Checker\PayerActionCheckerInterface;
 use Sylius\PayPalPlugin\Model\PayPalGatewayConfig;
 use Sylius\PayPalPlugin\Model\PayPalPaymentDetails;
@@ -52,6 +53,7 @@ final class PayPalExtension extends AbstractExtension
             new TwigFunction('sylius_paypal_payer_action_url', [$this, 'getPayerActionUrl']),
             new TwigFunction('sylius_paypal_is_refunded_to_paypal_wallet', [$this, 'isRefundedToPayPalWallet']),
             new TwigFunction('sylius_paypal_partner_js_url', [$this, 'getPartnerJsUrl']),
+            new TwigFunction('sylius_paypal_amount', [$this, 'getPayPalAmount']),
         ];
     }
 
@@ -96,6 +98,11 @@ final class PayPalExtension extends AbstractExtension
         } catch (\InvalidArgumentException) {
             return [];
         }
+    }
+
+    public function getPayPalAmount(int $amount, string $currencyCode): string
+    {
+        return AmountUtils::toPayPalValue($amount, $currencyCode);
     }
 
     public function isAwaitingPayerAction(PaymentInterface $payment): bool

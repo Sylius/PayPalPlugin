@@ -48,6 +48,7 @@ use Sylius\PayPalPlugin\Creator\PayPalOrderCreatorInterface;
 use Sylius\PayPalPlugin\Enabler\PaymentMethodEnablerInterface;
 use Sylius\PayPalPlugin\Enabler\PayPalPaymentMethodEnabler;
 use Sylius\PayPalPlugin\Entity\PayPalWebhookEvent;
+use Sylius\PayPalPlugin\EventListener\Doctrine\RemovePayPalCredentialsListener;
 use Sylius\PayPalPlugin\EventListener\RemoveCachedAccessTokenListener;
 use Sylius\PayPalPlugin\EventListener\RemovePayPalPaymentDetailsListener;
 use Sylius\PayPalPlugin\Factory\ExpressOrderAddressFactory;
@@ -217,6 +218,9 @@ return static function (ContainerConfigurator $container) {
     $services->set('sylius_paypal.listener.remove_cached_access_token', RemoveCachedAccessTokenListener::class)
         ->args([service('sylius_paypal.remover.cached_access_token')])
         ->tag('kernel.event_listener', ['event' => 'sylius.payment_method.pre_update']);
+
+    $services->set('sylius_paypal.listener.remove_paypal_credentials', RemovePayPalCredentialsListener::class)
+        ->tag('doctrine.event_listener', ['event' => 'preRemove']);
 
     $services->set('sylius_paypal.listener.remove_paypal_payment_details', RemovePayPalPaymentDetailsListener::class)
         ->args([service('sylius_paypal.remover.payment_details')])
