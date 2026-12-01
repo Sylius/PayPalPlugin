@@ -243,10 +243,18 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
         $this->paymentMethod->method('getGatewayConfig')->willReturn($this->gatewayConfig());
 
+        $this->payment->method('getAmount')->willReturn(9000);
+
         $this->updateOrderApi->expects(self::once())->method('update')->with($this->paymentMethod, 'PAYPAL-ORDER', $this->payment, 'REFERENCE', 'MERCHANT');
         $this->order->expects(self::never())->method('removePayment');
+        $storedDetails = [];
+        $this->payment->method('setDetails')->willReturnCallback(static function (array $details) use (&$storedDetails): void {
+            $storedDetails[] = $details;
+        });
 
         $this->completer->complete($this->payment);
+
+        self::assertSame(9000, end($storedDetails)['payment_amount'] ?? null);
 
         self::assertSame([
             OrderCheckoutTransitions::TRANSITION_ADDRESS,
@@ -284,6 +292,9 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->updateOrderApi->method('update')->willThrowException(new PayPalApiRequestException('PATCH', 'v2/checkout/orders/PAYPAL-ORDER', 422));
 
         $this->order->expects(self::once())->method('removePayment')->with($this->payment);
+        $this->payment->method('setDetails')->willReturnCallback(static function (array $details): void {
+            self::assertArrayNotHasKey('payment_amount', $details);
+        });
 
         $this->expectException(PaymentAmountMismatchException::class);
 

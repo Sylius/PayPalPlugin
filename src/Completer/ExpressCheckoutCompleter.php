@@ -170,6 +170,8 @@ final readonly class ExpressCheckoutCompleter implements ExpressCheckoutComplete
             return false;
         }
 
+        $payment->setDetails(PayPalPaymentDetails::fromPayment($payment)->withAmount((int) $payment->getAmount())->toArray());
+
         return true;
     }
 
