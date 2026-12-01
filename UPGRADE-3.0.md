@@ -88,9 +88,9 @@
    6. Update the PayPal permissions of every PayPal payment method in the admin.
 
       A PayPal payment method connected on 2.x is flagged with "PayPal permissions unknown" on the payment method list.
-      On its edit page, click "Update PayPal permissions" in that alert. When Apple Pay and Google Pay are already
-      active in its PayPal account, the plugin only stores the permissions; otherwise the seller logs in to PayPal with
-      that account and consents to them. The payment method keeps its credentials and webhook.
+      On its edit page, click "Update PayPal permissions" in that alert. The seller logs in to PayPal with that account
+      and consents to the permissions, as 2.x never asked for the vaulting features. The payment method keeps its
+      credentials and webhook.
 
       This step cannot be scripted, as PayPal asks the seller for the consent in the window opened from the payment
       method. Until then, the payment methods keep working with the permissions they had, but Apple Pay and Google Pay
@@ -510,14 +510,11 @@
 
    The `CacheAuthorizeClientApiInterface $authorizeClientApi` argument has been removed from the constructors of:
 
-   - `Sylius\PayPalPlugin\Creator\PayPalOrderCreator`
    - `Sylius\PayPalPlugin\PackageTracking\Processor\ShipmentTrackingProcessor`
-   - `Sylius\PayPalPlugin\Processor\PaymentCaptureProcessor`
    - `Sylius\PayPalPlugin\Processor\PayPalPaymentSettlementProcessor`
    - `Sylius\PayPalPlugin\Provider\EligibleRedirectPaymentSourcesProvider`
    - `Sylius\PayPalPlugin\Provider\WebhookIdProvider`
    - `Sylius\PayPalPlugin\Registrar\SellerWebhookEventTypesRegistrar`
-   - `Sylius\PayPalPlugin\Verifier\PaymentThreeDSecureVerifier`
    - `Sylius\PayPalPlugin\Verifier\WebhookRequestVerifier`
 
    `Sylius\PayPalPlugin\Registrar\SellerWebhookRegistrar` has lost its first argument,
@@ -587,14 +584,6 @@
    before adding the unique index; the tokens are fetched again on the next request.
 
 1. #### A Payment Request captures its PayPal order and refunds its capture under a request id derived from the request.
-
-   ```diff
-    interface PaymentCaptureProcessorInterface
-    {
-   -    public function capture(PaymentInterface $payment): array;
-   +    public function capture(PaymentInterface $payment, ?string $requestId = null): array;
-    }
-   ```
 
    ```diff
     interface CompleteOrderApiInterface
@@ -857,10 +846,6 @@
    | `Sylius\PayPalPlugin\Payum\Action\CompleteOrderAction` (`sylius_paypal.payum.action.complete_order`) and `Sylius\PayPalPlugin\Payum\Request\CompleteOrder` | `Sylius\PayPalPlugin\CommandHandler\CapturePayPalOrderPaymentRequestHandler` |
    | `Sylius\PayPalPlugin\Payum\Action\StatusAction` | `Sylius\PayPalPlugin\CommandHandler\StatusPaymentRequestHandler` |
    | `Sylius\PayPalPlugin\Payum\Action\ResolveNextRouteAction` (`sylius_paypal.payum.action.resolve_next_route`) | `Sylius\PayPalPlugin\OrderPay\Provider\CaptureHttpResponseProvider` |
-   | `Sylius\PayPalPlugin\Form\Extension\GatewayConfigTypeExtension` (`sylius_paypal.form.extension.gateway_config`) | none, Sylius turns `use_payum` off for PayPal |
-
-   `PaymentAuthorizationChecker::isAuthorizeEnabled()` no longer treats a PayPal gateway config still on Payum as
-   capturing: `use_authorize` alone decides.
 
    `Sylius\PayPalPlugin\Resolver\CapturePaymentResolver` creates the PayPal order through
    `Sylius\PayPalPlugin\Creator\PayPalOrderCreatorInterface` (`sylius_paypal.creator.paypal_order`) instead of
@@ -1135,37 +1120,11 @@
    The edit page also shows the stored webhook URL next to the credentials, read-only, or "Not stored yet" when none
    is stored.
 
-1. #### `PaymentCaptureProcessor` brings the approved PayPal order up to date through `ApprovedPayPalOrderUpdater`.
-
-   Updating the amount and the shipping address of an approved PayPal order before it is completed moved to
-   `Sylius\PayPalPlugin\Updater\ApprovedPayPalOrderUpdaterInterface` (`sylius_paypal.updater.approved_paypal_order`),
-   and telling whether the payer has approved it to `Sylius\PayPalPlugin\Checker\ApprovedPayPalOrderCheckerInterface`
-   (`sylius_paypal.checker.approved_paypal_order`).
-
-   ```diff
-    // Sylius\PayPalPlugin\Processor\PaymentCaptureProcessor
-    public function __construct(
-   -    private UpdateOrderApiInterface $updateOrderApi,
-   -    private UpdateOrderAddressApiInterface $updateOrderAddressApi,
-   +    private ApprovedPayPalOrderCheckerInterface $approvedPayPalOrderChecker,
-   +    private ApprovedPayPalOrderUpdaterInterface $approvedPayPalOrderUpdater,
-        private CompleteOrderApiInterface $completeOrderApi,
-        private OrderDetailsApiInterface $orderDetailsApi,
-   -    private PaymentUpdaterInterface $paymentUpdater,
-   -    private StateResolverInterface $orderPaymentStateResolver,
-    ) {
-   ```
-
 1. #### A payment method that authorizes offers only the payment sources PayPal can authorize.
 
    `Sylius\PayPalPlugin\Checker\PaymentAuthorizationCheckerInterface` (`sylius_paypal.checker.payment_authorization`)
    tells whether a payment source is allowed by the payment method's capture strategy. The payment page hides the
    others, and the `cardEnabled` variable tells the card fields template whether to render.
-
-   ```diff
-    // Sylius\PayPalPlugin\Checker\PaymentSourceEnabledChecker
-   +public function __construct(private PaymentAuthorizationCheckerInterface $paymentAuthorizationChecker)
-   ```
 
    ```diff
     // Sylius\PayPalPlugin\Provider\EligibleRedirectPaymentSourcesProvider
@@ -1233,9 +1192,9 @@
    scope is stored. It returns a `Sylius\PayPalPlugin\Model\PermissionsVerification` whose `outcome()` is a
    `Sylius\PayPalPlugin\Model\PermissionsVerificationOutcome`:
 
-   - `UpToDate`: every capability of the current scope is `ACTIVE`, and the verifier stores the current scope in the
-     payment method through `Sylius\PayPalPlugin\Updater\OnboardingScopeUpdaterInterface`
-     (`sylius_paypal.updater.onboarding_scope`),
+   - `UpToDate`: every capability of the current scope is `ACTIVE` and, for `verify()`, the stored scope covers its
+     product, secondary products and features, and the verifier stores the current scope in the payment method
+     through `Sylius\PayPalPlugin\Updater\OnboardingScopeUpdaterInterface` (`sylius_paypal.updater.onboarding_scope`),
    - `AwaitingPayPal`: PayPal has not activated some of them, and a consent would not change it
      (`pendingCapabilities()`, e.g. `PENDING` or `NEED_DATA`),
    - `ConsentRequired`: the account lacks some of them, PayPal enables them on a request (`capabilitiesToRequest()`,
@@ -1332,6 +1291,10 @@
 
    An authorized payment moves on from three places: a Payment Request the shop dispatches, a webhook, or the
    `sylius-paypal:settle-payments` command, which picks up what PayPal does not report.
+
+   The default of the `sylius_paypal.repository.query.pay_pal_payment.settleable_states` parameter, the payment states
+   a webhook may settle, gains `authorized`, and `new`, as a PayPal payment stays `new` until its PayPal order is
+   captured.
 
 1. #### An authorized PayPal payment is captured from the admin panel through a Payment Request.
 
@@ -1538,13 +1501,17 @@
    | `Sylius\PayPalPlugin\Provider\EligibleRedirectPaymentSourcesProvider` | lost `PayPalFundingSourcesConfigurationProviderInterface` |
    | `Sylius\PayPalPlugin\Controller\PayPalButtonsController` | lost `PayPalConfigurationProviderInterface`, `PayPalFundingSourcesConfigurationProviderInterface`, `LocaleContextInterface` and `LocaleProcessorInterface`; requires `PayPalPaymentMethodsResolverInterface`, `WebSdkConfigurationProviderInterface` and `CurrentPayPalLocaleProviderInterface`, and reads the configuration from the resolved payment method |
    | `Sylius\PayPalPlugin\Twig\PayPalExtension` | requires `PayPalPaymentMethodsResolverInterface` as its first argument, then `ChannelContextInterface`, `WebSdkConfigurationProviderInterface`, `PayerActionCheckerInterface` and `CurrentPayPalLocaleProviderInterface`; lost `PayPalFundingSourcesConfigurationProviderInterface` |
-   | `Sylius\PayPalPlugin\Controller\CreatePayPalOrderFromCartAction` | lost `PayPalFundingSourcesConfigurationProviderInterface`; requires `OrderPaymentsRemoverInterface`, `OrderProcessorInterface`, `PayPalPaymentMethodsResolverInterface` and `OrderOwnershipVerifierInterface`; Venmo is checked on the PayPal payment method of the order |
-   | `Sylius\PayPalPlugin\Controller\AddToCartAction` | requires `CartStorageInterface` and `PayPalPaymentMethodsResolverInterface` instead of `PayPalFundingSourcesConfigurationProviderInterface`; Venmo is checked on the PayPal payment method of the channel |
+   | `Sylius\PayPalPlugin\Controller\CreatePayPalOrderFromCartAction` | lost `PayPalFundingSourcesConfigurationProviderInterface` and `ExpressCheckoutCheckerInterface`; requires `OrderPaymentsRemoverInterface`, `OrderProcessorInterface`, `PayPalPaymentMethodsResolverInterface` and `OrderOwnershipVerifierInterface`; Venmo is checked on the PayPal payment method of the order |
+   | `Sylius\PayPalPlugin\Controller\AddToCartAction` | requires `CartStorageInterface` and `PayPalPaymentMethodsResolverInterface` instead of `PayPalFundingSourcesConfigurationProviderInterface`; lost `ExpressCheckoutCheckerInterface`; Venmo is checked on the PayPal payment method of the channel |
 
    `Sylius\PayPalPlugin\Provider\PayPalConfigurationProvider` (`sylius_paypal.provider.paypal_configuration`),
    `Sylius\PayPalPlugin\Provider\PayPalConfigurationProviderInterface` and
    `Sylius\PayPalPlugin\Provider\PayPalFundingSourcesConfigurationProviderInterface` have been removed; read the
    configuration of the payment method returned by `PayPalPaymentMethodsResolverInterface::getInChannel()` instead.
+
+   `Sylius\PayPalPlugin\Checker\ExpressCheckoutChecker` and
+   `Sylius\PayPalPlugin\Checker\ExpressCheckoutCheckerInterface` (`sylius_paypal.checker.express_checkout`) have been
+   removed; express checkout reads `express_checkout_enabled` from the gateway config of the PayPal payment method.
 
 1. #### A PayPal Payment Request created through the shop API is validated.
 
