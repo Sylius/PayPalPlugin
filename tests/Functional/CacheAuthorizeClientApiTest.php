@@ -37,6 +37,8 @@ final class CacheAuthorizeClientApiTest extends JsonApiTestCase
 
     private int $fetchedTokensCount = 0;
 
+    private ?\Closure $onFetch = null;
+
     private PaymentMethodInterface $paymentMethod;
 
     private CacheAuthorizeClientApi $cacheAuthorizeClientApi;
@@ -56,6 +58,9 @@ final class CacheAuthorizeClientApiTest extends JsonApiTestCase
         $authorizeClientApi = $this->createMock(AuthorizeClientApiInterface::class);
         $authorizeClientApi->method('authorize')->willReturnCallback(function (): AccessToken {
             ++$this->fetchedTokensCount;
+            if (null !== $this->onFetch) {
+                ($this->onFetch)();
+            }
 
             return array_shift($this->accessTokens) ?? throw new \LogicException('No more access tokens to give.');
         });
@@ -117,5 +122,30 @@ final class CacheAuthorizeClientApiTest extends JsonApiTestCase
         $this->cacheAuthorizeClientApi->invalidate($paymentMethod);
         self::assertSame('SECOND_TOKEN', $this->cacheAuthorizeClientApi->authorize($paymentMethod));
         self::assertSame([], $this->connection->fetchFirstColumn('SELECT access_token FROM ' . self::TABLE));
+    }
+
+    public function test_it_uses_the_fetched_token_when_another_process_stores_the_first_token_meanwhile(): void
+    {
+        $this->accessTokens = [new AccessToken('OUR_TOKEN', 32400)];
+        $this->onFetch = fn () => $this->storeTokenOfAnotherProcess();
+
+        self::assertSame('OUR_TOKEN', $this->cacheAuthorizeClientApi->authorize($this->paymentMethod));
+        self::assertTrue(self::getContainer()->get('doctrine.orm.entity_manager')->isOpen());
+        self::assertSame(['OTHER_PROCESS_TOKEN'], $this->connection->fetchFirstColumn('SELECT access_token FROM ' . self::TABLE));
+
+        $this->onFetch = null;
+        self::assertSame('OTHER_PROCESS_TOKEN', $this->cacheAuthorizeClientApi->authorize($this->paymentMethod));
+        self::assertSame(1, $this->fetchedTokensCount);
+    }
+
+    private function storeTokenOfAnotherProcess(): void
+    {
+        $this->connection->insert(self::TABLE, [
+            'id' => 'other-process',
+            'payment_method_id' => $this->paymentMethod->getId(),
+            'access_token' => 'OTHER_PROCESS_TOKEN',
+            'creation_time' => '2026-10-14 12:00:00',
+            'expiration_time' => '2026-10-14 20:00:00',
+        ]);
     }
 }

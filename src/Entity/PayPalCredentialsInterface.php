@@ -17,6 +17,8 @@ use Sylius\Component\Core\Model\PaymentMethodInterface;
 
 interface PayPalCredentialsInterface
 {
+    public function id(): string;
+
     public function paymentMethod(): PaymentMethodInterface;
 
     public function accessToken(): string;
