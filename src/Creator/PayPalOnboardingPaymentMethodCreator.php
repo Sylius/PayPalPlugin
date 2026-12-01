@@ -16,6 +16,7 @@ namespace Sylius\PayPalPlugin\Creator;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\Component\Core\Repository\PaymentMethodRepositoryInterface;
+use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 use Sylius\PayPalPlugin\DependencyInjection\SyliusPayPalExtension;
@@ -23,16 +24,21 @@ use Sylius\PayPalPlugin\Model\Capability;
 use Sylius\PayPalPlugin\Model\OnboardingScope;
 use Sylius\PayPalPlugin\Model\PayPalGatewayConfig;
 use Sylius\PayPalPlugin\Model\SellerOnboardingResult;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 
 final readonly class PayPalOnboardingPaymentMethodCreator implements PayPalOnboardingPaymentMethodCreatorInterface
 {
-    /** @param PaymentMethodRepositoryInterface<PaymentMethodInterface> $paymentMethodRepository */
+    /**
+     * @param PaymentMethodRepositoryInterface<PaymentMethodInterface> $paymentMethodRepository
+     * @param RepositoryInterface<LocaleInterface> $localeRepository
+     */
     public function __construct(
         private FactoryInterface $gatewayFactory,
         private FactoryInterface $paymentMethodFactory,
         private EntityManagerInterface $entityManager,
         private string $partnerAttributionId,
         private PaymentMethodRepositoryInterface $paymentMethodRepository,
+        private RepositoryInterface $localeRepository,
     ) {
     }
 
@@ -79,9 +85,17 @@ final readonly class PayPalOnboardingPaymentMethodCreator implements PayPalOnboa
         $paymentMethod->setGatewayConfig($gatewayConfig);
         $suffix = $this->unusedSuffix();
         $paymentMethod->setCode(null === $suffix ? self::PAYMENT_METHOD_CODE : sprintf('%s_%d', self::PAYMENT_METHOD_CODE, $suffix));
-        $paymentMethod->setName(null === $suffix ? self::PAYMENT_METHOD_NAME : sprintf('%s %d', self::PAYMENT_METHOD_NAME, $suffix));
+        $name = null === $suffix ? self::PAYMENT_METHOD_NAME : sprintf('%s %d', self::PAYMENT_METHOD_NAME, $suffix);
+        $paymentMethod->setName($name);
         $paymentMethod->setDescription(self::PAYMENT_METHOD_DESCRIPTION);
         $paymentMethod->setPosition(0);
+
+        foreach ($this->localeRepository->findAll() as $locale) {
+            $paymentMethod->setCurrentLocale((string) $locale->getCode());
+            $paymentMethod->setFallbackLocale((string) $locale->getCode());
+            $paymentMethod->setName($name);
+            $paymentMethod->setDescription(self::PAYMENT_METHOD_DESCRIPTION);
+        }
 
         return $paymentMethod;
     }

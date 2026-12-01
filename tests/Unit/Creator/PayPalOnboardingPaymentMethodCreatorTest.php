@@ -18,8 +18,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Sylius\Component\Core\Model\PaymentMethod;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\Component\Core\Repository\PaymentMethodRepositoryInterface;
+use Sylius\Component\Locale\Model\Locale;
 use Sylius\Component\Payment\Model\GatewayConfig;
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
 use Sylius\Component\Resource\Factory\FactoryInterface;
@@ -29,6 +31,7 @@ use Sylius\PayPalPlugin\Model\Capability;
 use Sylius\PayPalPlugin\Model\OnboardingScope;
 use Sylius\PayPalPlugin\Model\OnboardingStatus;
 use Sylius\PayPalPlugin\Model\SellerOnboardingResult;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 
 final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
 {
@@ -66,8 +69,14 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
     /** @var PaymentMethodRepositoryInterface<PaymentMethodInterface>&MockObject */
     private PaymentMethodRepositoryInterface&MockObject $paymentMethodRepository;
 
+    /** @var RepositoryInterface<Locale>&MockObject */
+    private RepositoryInterface&MockObject $localeRepository;
+
     /** @var array<string, PaymentMethodInterface> */
     private array $paymentMethods = [];
+
+    /** @var list<Locale> */
+    private array $locales = [];
 
     private PayPalOnboardingPaymentMethodCreator $creator;
 
@@ -81,6 +90,8 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
         $this->paymentMethodRepository
             ->method('findOneBy')
             ->willReturnCallback(fn (array $criteria): ?PaymentMethodInterface => $this->paymentMethods[$criteria['code']] ?? null);
+        $this->localeRepository = $this->createMock(RepositoryInterface::class);
+        $this->localeRepository->method('findAll')->willReturnCallback(fn (): array => $this->locales);
 
         $this->creator = new PayPalOnboardingPaymentMethodCreator(
             $this->gatewayFactory,
@@ -88,6 +99,7 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
             $this->entityManager,
             'sylius-ppcp4p-bn-code',
             $this->paymentMethodRepository,
+            $this->localeRepository,
         );
     }
 
@@ -203,6 +215,53 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
         $this->creator->create(new SellerOnboardingResult('CLIENT-ID', 'CLIENT-SECRET', 'MERCHANT-ID', new OnboardingStatus(true, true)), false);
 
         self::assertFalse($gatewayConfig->usePayum);
+    }
+
+    #[Test]
+    public function it_names_and_describes_the_payment_method_in_every_locale_of_the_shop(): void
+    {
+        $paymentMethod = $this->givenARealPaymentMethod();
+        $this->locales = [$this->locale('en_US'), $this->locale('pl_PL'), $this->locale('de_DE')];
+
+        $this->creator->create(new SellerOnboardingResult('CLIENT-ID', 'CLIENT-SECRET', 'MERCHANT-ID', new OnboardingStatus(true, true)), true);
+
+        foreach (['en_US', 'pl_PL', 'de_DE'] as $localeCode) {
+            self::assertSame('PayPal', $paymentMethod->getTranslations()->get($localeCode)?->getName());
+            self::assertSame(PayPalOnboardingPaymentMethodCreatorInterface::PAYMENT_METHOD_DESCRIPTION, $paymentMethod->getTranslations()->get($localeCode)?->getDescription());
+        }
+    }
+
+    #[Test]
+    public function it_gives_the_numbered_name_of_another_paypal_account_in_every_locale_of_the_shop(): void
+    {
+        $this->paymentMethods['PAYPAL'] = $this->createMock(PaymentMethodInterface::class);
+        $paymentMethod = $this->givenARealPaymentMethod();
+        $this->locales = [$this->locale('en_US'), $this->locale('pl_PL')];
+
+        $this->creator->create(new SellerOnboardingResult('CLIENT-ID', 'CLIENT-SECRET', 'MERCHANT-ID', new OnboardingStatus(true, true)), true);
+
+        self::assertSame('PayPal 2', $paymentMethod->getTranslations()->get('en_US')?->getName());
+        self::assertSame('PayPal 2', $paymentMethod->getTranslations()->get('pl_PL')?->getName());
+    }
+
+    private function givenARealPaymentMethod(): PaymentMethod
+    {
+        $paymentMethod = new PaymentMethod();
+        $paymentMethod->setCurrentLocale('en_US');
+        $paymentMethod->setFallbackLocale('en_US');
+
+        $this->gatewayFactory->method('createNew')->willReturn(new GatewayConfig());
+        $this->paymentMethodFactory->method('createNew')->willReturn($paymentMethod);
+
+        return $paymentMethod;
+    }
+
+    private function locale(string $code): Locale
+    {
+        $locale = new Locale();
+        $locale->setCode($code);
+
+        return $locale;
     }
 
     /** @return array{0: GatewayConfigInterface&MockObject, 1: PaymentMethodInterface&MockObject} */
