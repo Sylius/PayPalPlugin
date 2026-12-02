@@ -15,8 +15,9 @@ namespace Sylius\PayPalPlugin\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
+use Sylius\PayPalPlugin\Repository\PayPalCredentialsRepository;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PayPalCredentialsRepository::class)]
 #[ORM\Table(name: 'sylius_paypal_plugin_pay_pal_credentials')]
 class PayPalCredentials implements PayPalCredentialsInterface
 {

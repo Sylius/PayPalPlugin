@@ -1347,13 +1347,17 @@
    method that is not saved yet, as during the onboarding, the token is fetched without being stored.
 
    `CacheAuthorizeClientApiInterface` has gained `invalidate(PaymentMethodInterface $paymentMethod): void`, which
-   expires the cached token, and the constructor takes the clock:
+   expires the cached token, and the constructor takes the clock and the new `PayPalCredentialsRepositoryInterface`
+   (`sylius_paypal.repository.paypal_credentials`). Its `addIfAbsent()` stores the first token of a payment method and
+   skips it when another process has stored one meanwhile; the token just fetched is then used without being stored,
+   instead of failing on the unique `payment_method_id`:
 
    ```diff
     // Sylius\PayPalPlugin\Api\CacheAuthorizeClientApi
     public function __construct(
         private ObjectManager $payPalCredentialsManager,
-        private ObjectRepository $payPalCredentialsRepository,
+   -    private ObjectRepository $payPalCredentialsRepository,
+   +    private PayPalCredentialsRepositoryInterface $payPalCredentialsRepository,
         private AuthorizeClientApiInterface $authorizeClientApi,
         private UuidProviderInterface $uuidProvider,
    +    private ClockInterface $clock,
@@ -1363,6 +1367,8 @@
    ```diff
     interface PayPalCredentialsInterface
     {
+   +    public function id(): string;
+   +
         // ...
    -    public function isExpired(): bool;
    +    public function refresh(string $accessToken, \DateTime $creationTime, int $expiresIn): void;
