@@ -201,6 +201,31 @@ final class CompleteExpressCheckoutActionTest extends JsonApiTestCase
         self::assertSame(OrderPaymentStates::STATE_PAID, $order->getPaymentState());
     }
 
+    public function test_it_keeps_the_amount_of_the_payment_details_equal_to_the_lowered_approved_amount_when_it_authorizes(): void
+    {
+        $order = $this->cart();
+        $this->authorizeWith($order);
+        $payment = $order->getLastPayment();
+        self::assertNotNull($payment);
+        $payment->setDetails(array_merge($payment->getDetails(), ['payment_amount' => 99900]));
+        $this->getEntityManager()->flush();
+
+        $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID', $this->orderDetails($order, approvedTotal: 99900, intent: 'AUTHORIZE'));
+        $this->payPalHttpClient()->addExpectation('PATCH', 'v2/checkout/orders/PAYPAL_ORDER_ID', [], 204);
+        $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID');
+        $this->payPalApi()->mockUpdateOrderAddress();
+        $this->payPalApi()->mockAuthorize();
+        $this->payPalApi()->mockOrderDetailsWithAuthorization();
+
+        $orderId = $order->getId();
+        $this->completeExpressCheckout($orderId);
+        $payment = $this->refreshOrder($orderId)->getLastPayment();
+
+        self::assertNotNull($payment);
+        self::assertSame(PaymentInterface::STATE_AUTHORIZED, $payment->getState());
+        self::assertSame($payment->getAmount(), $payment->getDetails()['payment_amount'] ?? null);
+    }
+
     public function test_it_returns_the_buyer_to_the_unplaced_checkout_when_paypal_refuses_to_lower_the_approved_amount(): void
     {
         $order = $this->cart();
