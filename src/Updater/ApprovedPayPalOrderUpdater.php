@@ -47,14 +47,24 @@ final readonly class ApprovedPayPalOrderUpdater implements ApprovedPayPalOrderUp
             /** @var GatewayConfigInterface $gatewayConfig */
             $gatewayConfig = $paymentMethod->getGatewayConfig();
 
-            $this->updateOrderApi->update(
-                $paymentMethod,
-                $payPalOrderId,
-                $payment,
-                (string) $details->referenceId(),
-                PayPalGatewayConfig::fromGatewayConfig($gatewayConfig)->merchantId(),
-            );
+            $previousAmount = $payment->getAmount();
+            $payment->setAmount($order->getTotal());
 
+            try {
+                $this->updateOrderApi->update(
+                    $paymentMethod,
+                    $payPalOrderId,
+                    $payment,
+                    (string) $details->referenceId(),
+                    PayPalGatewayConfig::fromGatewayConfig($gatewayConfig)->merchantId(),
+                );
+            } catch (\Throwable $exception) {
+                $payment->setAmount($previousAmount);
+
+                throw $exception;
+            }
+
+            $payment->setDetails($details->withAmount($order->getTotal())->toArray());
             $this->paymentUpdater->updateAmount($payment, $order->getTotal());
             $this->orderPaymentStateResolver->resolve($order);
         }

@@ -23,6 +23,7 @@ use Sylius\Component\Order\StateResolver\StateResolverInterface;
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
 use Sylius\PayPalPlugin\Api\UpdateOrderAddressApiInterface;
 use Sylius\PayPalPlugin\Api\UpdateOrderApiInterface;
+use Sylius\PayPalPlugin\Exception\PayPalApiRequestException;
 use Sylius\PayPalPlugin\Updater\ApprovedPayPalOrderUpdater;
 use Sylius\PayPalPlugin\Updater\ApprovedPayPalOrderUpdaterInterface;
 use Sylius\PayPalPlugin\Updater\PaymentUpdaterInterface;
@@ -81,11 +82,55 @@ final class ApprovedPayPalOrderUpdaterTest extends TestCase
         $gatewayConfig->method('getConfig')->willReturn(['merchant_id' => 'MERCHANT_ID']);
         $this->paymentMethod->method('getGatewayConfig')->willReturn($gatewayConfig);
 
-        $this->updateOrderApi->expects(self::once())->method('update')->with($this->paymentMethod, '123123', $this->payment, 'REFERENCE_ID', 'MERCHANT_ID');
+        $calls = [];
+        $this->payment->method('setAmount')->willReturnCallback(static function (int $amount) use (&$calls): void {
+            $calls[] = 'amount ' . $amount;
+        });
+        $this->updateOrderApi
+            ->expects(self::once())
+            ->method('update')
+            ->with($this->paymentMethod, '123123', $this->payment, 'REFERENCE_ID', 'MERCHANT_ID')
+            ->willReturnCallback(static function () use (&$calls): array {
+                $calls[] = 'PATCH';
+
+                return [];
+            })
+        ;
+        $this->payment->expects(self::once())->method('setDetails')->with(['paypal_order_id' => '123123', 'reference_id' => 'REFERENCE_ID', 'payment_amount' => 1200]);
         $this->paymentUpdater->expects(self::once())->method('updateAmount')->with($this->payment, 1200);
         $this->orderPaymentStateResolver->expects(self::once())->method('resolve')->with($this->order);
 
         $this->updater->update($this->payment);
+
+        self::assertSame(['amount 1200', 'PATCH'], $calls);
+    }
+
+    public function test_it_gives_the_payment_its_amount_back_when_paypal_refuses_the_new_one(): void
+    {
+        $this->paymentOf(amount: 1000, total: 1200);
+
+        $gatewayConfig = $this->createMock(GatewayConfigInterface::class);
+        $gatewayConfig->method('getConfig')->willReturn(['merchant_id' => 'MERCHANT_ID']);
+        $this->paymentMethod->method('getGatewayConfig')->willReturn($gatewayConfig);
+
+        $amounts = [];
+        $this->payment->method('setAmount')->willReturnCallback(static function (int $amount) use (&$amounts): void {
+            $amounts[] = $amount;
+        });
+        $exception = new PayPalApiRequestException('PATCH', 'v2/checkout/orders/123123', 422, 'UNPROCESSABLE_ENTITY');
+        $this->updateOrderApi->method('update')->willThrowException($exception);
+        $this->payment->expects(self::never())->method('setDetails');
+        $this->paymentUpdater->expects(self::never())->method('updateAmount');
+        $this->orderPaymentStateResolver->expects(self::never())->method('resolve');
+
+        try {
+            $this->updater->update($this->payment);
+            self::fail('The refused PATCH was not reported.');
+        } catch (PayPalApiRequestException $caught) {
+            self::assertSame($exception, $caught);
+        }
+
+        self::assertSame([1200, 1000], $amounts);
     }
 
     public function test_it_leaves_the_amount_of_a_paypal_order_matching_the_order_total_alone(): void
