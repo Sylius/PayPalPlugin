@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sylius\PayPalPlugin\Model;
 
 use Sylius\Component\Core\Model\AddressInterface;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Provider\PayPalRegionProvider;
 use Webmozart\Assert\Assert;
 
@@ -44,32 +45,7 @@ class PayPalPurchaseUnit
         $paypalPurchaseUnit = [
             'reference_id' => $this->referenceId,
             'invoice_id' => $this->invoiceNumber,
-            'amount' => [
-                'currency_code' => $this->currencyCode,
-                'value' => number_format($this->totalAmount / 100, 2, '.', ''),
-                'breakdown' => [
-                    'shipping' => [
-                        'currency_code' => $this->currencyCode,
-                        'value' => number_format($this->shippingValue / 100, 2, '.', ''),
-                    ],
-                    'item_total' => [
-                        'currency_code' => $this->currencyCode,
-                        'value' => number_format($this->itemTotalValue, 2, '.', ''),
-                    ],
-                    'tax_total' => [
-                        'currency_code' => $this->currencyCode,
-                        'value' => number_format($this->taxTotalValue, 2, '.', ''),
-                    ],
-                    'discount' => [
-                        'currency_code' => $this->currencyCode,
-                        'value' => number_format(abs($this->discountValue) / 100, 2, '.', ''),
-                    ],
-                    'shipping_discount' => [
-                        'currency_code' => $this->currencyCode,
-                        'value' => number_format(abs($this->shippingDiscountValue) / 100, 2, '.', ''),
-                    ],
-                ],
-            ],
+            'amount' => $this->amountToArray(),
             'payee' => [
                 'merchant_id' => $this->merchantId,
             ],
@@ -93,6 +69,49 @@ class PayPalPurchaseUnit
         }
 
         return $paypalPurchaseUnit;
+    }
+
+    /** @return array<string, mixed> */
+    private function amountToArray(): array
+    {
+        $total = AmountUtils::roundToCurrency($this->totalAmount, $this->currencyCode);
+        $shipping = AmountUtils::roundToCurrency($this->shippingValue, $this->currencyCode);
+        $itemTotal = AmountUtils::toMinorUnits((string) $this->itemTotalValue);
+        $taxTotal = AmountUtils::toMinorUnits((string) $this->taxTotalValue);
+        $discount = AmountUtils::roundToCurrency(abs($this->discountValue), $this->currencyCode);
+        $shippingDiscount = AmountUtils::roundToCurrency(abs($this->shippingDiscountValue), $this->currencyCode);
+
+        $breakdown = [
+            'shipping' => $this->money($shipping),
+            'item_total' => $this->money($itemTotal),
+            'tax_total' => $this->money($taxTotal),
+            'discount' => $this->money($discount),
+            'shipping_discount' => $this->money($shippingDiscount),
+        ];
+
+        if (!AmountUtils::hasDecimals($this->currencyCode)) {
+            $roundingDifference = $total - ($itemTotal + $taxTotal + $shipping - $discount - $shippingDiscount);
+            if (0 < $roundingDifference) {
+                $breakdown['handling'] = $this->money($roundingDifference);
+            } elseif (0 > $roundingDifference) {
+                $breakdown['discount'] = $this->money($discount - $roundingDifference);
+            }
+        }
+
+        return [
+            'currency_code' => $this->currencyCode,
+            'value' => AmountUtils::toPayPalValue($total, $this->currencyCode),
+            'breakdown' => $breakdown,
+        ];
+    }
+
+    /** @return array{currency_code: string, value: string} */
+    private function money(int $amount): array
+    {
+        return [
+            'currency_code' => $this->currencyCode,
+            'value' => AmountUtils::toPayPalValue($amount, $this->currencyCode),
+        ];
     }
 
     private function getShippingAddress(): array

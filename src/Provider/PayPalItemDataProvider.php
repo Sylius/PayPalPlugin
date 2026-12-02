@@ -16,6 +16,7 @@ namespace Sylius\PayPalPlugin\Provider;
 use Doctrine\Common\Collections\Collection;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Factory\PayPalItemFactoryInterface;
 
 final readonly class PayPalItemDataProvider implements PayPalItemDataProviderInterface
@@ -66,8 +67,8 @@ final readonly class PayPalItemDataProvider implements PayPalItemDataProviderInt
             }
         }
 
-        $itemData['total_item_value'] = number_format($itemData['total_item_value'] / 100, 2, '.', '');
-        $itemData['total_tax'] = number_format($itemData['total_tax'] / 100, 2, '.', '');
+        $itemData['total_item_value'] = AmountUtils::toPayPalValue($itemData['total_item_value'], $currencyCode);
+        $itemData['total_tax'] = AmountUtils::toPayPalValue($itemData['total_tax'], $currencyCode);
 
         return $itemData;
     }
@@ -81,8 +82,8 @@ final readonly class PayPalItemDataProvider implements PayPalItemDataProviderInt
         string $currencyCode,
         string $category,
     ): void {
-        $itemData['total_item_value'] += $unitPrice * $quantity;
-        $itemData['total_tax'] += $tax * $quantity;
+        $itemData['total_item_value'] += AmountUtils::roundToCurrency($unitPrice, $currencyCode) * $quantity;
+        $itemData['total_tax'] += AmountUtils::roundToCurrency($tax, $currencyCode) * $quantity;
 
         $itemData['items'][] = $this->itemFactory->create(
             $orderItem,

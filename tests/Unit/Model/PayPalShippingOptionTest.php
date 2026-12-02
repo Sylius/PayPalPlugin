@@ -74,4 +74,12 @@ final class PayPalShippingOptionTest extends TestCase
             [$selected->id(), $selected->label(), $selected->currencyCode(), $selected->amount()],
         );
     }
+
+    public function test_it_rounds_the_amount_of_a_currency_without_decimals_to_whole_units(): void
+    {
+        $option = new PayPalShippingOption('ups', 'UPS', 'JPY', 1050);
+
+        self::assertSame(1050, $option->amount());
+        self::assertSame(['currency_code' => 'JPY', 'value' => '11'], $option->amountToArray());
+    }
 }

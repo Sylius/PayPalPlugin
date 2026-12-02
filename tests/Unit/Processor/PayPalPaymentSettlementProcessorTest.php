@@ -498,6 +498,33 @@ final class PayPalPaymentSettlementProcessorTest extends TestCase
         ]);
     }
 
+    public function test_it_takes_a_capture_of_a_currency_without_decimals_rounded_to_whole_units_as_matching_the_payment(): void
+    {
+        $payment = $this->createMock(PaymentInterface::class);
+        $payment->method('getState')->willReturn(PaymentInterface::STATE_PROCESSING);
+        $payment->method('getAmount')->willReturn(2029);
+        $payment->method('getCurrencyCode')->willReturn('JPY');
+        $payment->method('getDetails')->willReturn(['paypal_order_id' => '5O190127TN364715T']);
+        $this->stateMachine->method('can')->willReturn(true);
+
+        $this->logger->expects(self::never())->method('error');
+        $payment
+            ->expects(self::once())
+            ->method('setDetails')
+            ->willReturnCallback(function (array $details): void {
+                self::assertArrayNotHasKey('captured_amount', $details);
+            })
+        ;
+
+        $this->processor->settle($payment, (new PayPalOrderDetailsMapper())->map([
+            'id' => '5O190127TN364715T',
+            'status' => 'COMPLETED',
+            'purchase_units' => [['reference_id' => 'REFERENCE_ID', 'payments' => ['captures' => [
+                ['id' => '892032536L382192T', 'status' => 'COMPLETED', 'amount' => ['currency_code' => 'JPY', 'value' => '20']],
+            ]]]],
+        ]));
+    }
+
     private function orderDetails(string $captureStatus, string $value = '15.39', ?string $authorizationStatus = null): PayPalOrderDetails
     {
         $payments = [
