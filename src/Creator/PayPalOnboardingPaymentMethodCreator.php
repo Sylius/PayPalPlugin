@@ -66,6 +66,8 @@ final readonly class PayPalOnboardingPaymentMethodCreator implements PayPalOnboa
             PayPalGatewayConfig::PARTNER_ATTRIBUTION_ID => $this->partnerAttributionId,
             PayPalGatewayConfig::SANDBOX => $sandbox,
             PayPalGatewayConfig::USE_AUTHORIZE => false,
+            PayPalGatewayConfig::PAY_LATER_ENABLED => true,
+            PayPalGatewayConfig::MESSAGING_ENABLED => true,
             PayPalGatewayConfig::GOOGLE_PAY_ENABLED => $status->hasActiveCapability(Capability::GOOGLE_PAY),
             PayPalGatewayConfig::APPLE_PAY_ENABLED => $status->hasActiveCapability(Capability::APPLE_PAY),
             PayPalGatewayConfig::ONBOARDING_SCOPE => OnboardingScope::current()->toArray(),
