@@ -61,6 +61,8 @@ final readonly class PayPalSandboxPaymentMethodCreator implements PayPalSandboxP
             PayPalGatewayConfig::REPORTS_SFTP_PASSWORD => null,
             PayPalGatewayConfig::REPORTS_SFTP_USERNAME => null,
             PayPalGatewayConfig::PARTNER_ATTRIBUTION_ID => self::PARTNER_ATTRIBUTION_ID,
+            PayPalGatewayConfig::PAY_LATER_ENABLED => true,
+            PayPalGatewayConfig::MESSAGING_ENABLED => true,
             PayPalGatewayConfig::GOOGLE_PAY_ENABLED => true,
             PayPalGatewayConfig::APPLE_PAY_ENABLED => true,
         ]);

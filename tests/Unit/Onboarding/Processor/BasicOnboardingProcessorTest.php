@@ -85,6 +85,8 @@ final class BasicOnboardingProcessorTest extends TestCase
             'sylius_merchant_id' => 'SYLIUS-MERCHANT-ID',
             'merchant_id' => 'MERCHANT-ID',
             'partner_attribution_id' => 'ATTRIBUTION-ID',
+            'pay_later_enabled' => true,
+            'messaging_enabled' => true,
             'google_pay_enabled' => true,
             'apple_pay_enabled' => true,
         ]);
@@ -162,6 +164,8 @@ final class BasicOnboardingProcessorTest extends TestCase
             'sylius_merchant_id' => 'SYLIUS-MERCHANT-ID',
             'merchant_id' => 'MERCHANT-ID',
             'partner_attribution_id' => 'ATTRIBUTION-ID',
+            'pay_later_enabled' => true,
+            'messaging_enabled' => true,
             'google_pay_enabled' => true,
             'apple_pay_enabled' => true,
         ]);
@@ -218,6 +222,8 @@ final class BasicOnboardingProcessorTest extends TestCase
             'sylius_merchant_id' => 'SYLIUS-MERCHANT-ID',
             'merchant_id' => 'MERCHANT-ID',
             'partner_attribution_id' => 'ATTRIBUTION-ID',
+            'pay_later_enabled' => true,
+            'messaging_enabled' => true,
             'google_pay_enabled' => true,
             'apple_pay_enabled' => true,
         ]);

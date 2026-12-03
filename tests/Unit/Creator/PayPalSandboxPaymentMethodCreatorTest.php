@@ -66,6 +66,8 @@ final class PayPalSandboxPaymentMethodCreatorTest extends TestCase
                     array_key_exists('reports_sftp_password', $config) &&
                     array_key_exists('reports_sftp_username', $config) &&
                     isset($config['partner_attribution_id']) &&
+                    $config['pay_later_enabled'] === true &&
+                    $config['messaging_enabled'] === true &&
                     $config['google_pay_enabled'] === true &&
                     $config['apple_pay_enabled'] === true;
             }));

@@ -70,6 +70,8 @@ final readonly class BasicOnboardingProcessor implements OnboardingProcessorInte
             PayPalGatewayConfig::SYLIUS_MERCHANT_ID => $response['sylius_merchant_id'],
             PayPalGatewayConfig::ONBOARDING_ID => $onboardingId,
             PayPalGatewayConfig::PARTNER_ATTRIBUTION_ID => $response['partner_attribution_id'],
+            PayPalGatewayConfig::PAY_LATER_ENABLED => true,
+            PayPalGatewayConfig::MESSAGING_ENABLED => true,
             PayPalGatewayConfig::GOOGLE_PAY_ENABLED => true,
             PayPalGatewayConfig::APPLE_PAY_ENABLED => true,
         ]);
