@@ -794,6 +794,25 @@
 
    `WebhookRequestVerifier` no longer depends on `PayPalPaymentMethodProviderInterface`.
 
+1. **Removing a PayPal payment method unregisters its webhook.**
+
+   Once a PayPal payment method is removed, `sylius_paypal.listener.unregister_webhook` deletes the webhook stored
+   as its `webhook_id` at PayPal, so connecting the same account again does not leave a second webhook on the same
+   URL. It runs after the flush, or, when the flush is part of a transaction, as in the admin panel, once the request,
+   the command or the Messenger message is over, and only for a payment method that is no longer stored. A payment
+   method that could not be removed, as one with payments, keeps its webhook, and so does a webhook another PayPal
+   payment method still stores, as the one found on the legacy `/paypal-webhook/api/` URL. A webhook PayPal no longer
+   has is taken as unregistered, and any other PayPal API error is logged without stopping the removal.
+
+   ```diff
+    interface WebhookApiInterface
+    {
+        public function register(PaymentMethodInterface $paymentMethod, string $webhookUrl): array;
+   +
+   +    public function unregister(PaymentMethodInterface $paymentMethod, string $webhookId): void;
+    }
+   ```
+
 1. **PayPal webhook events are stored, so a duplicate delivery has one effect.**
 
    Run the migrations to add the `sylius_paypal_plugin_webhook_event` table:
@@ -1197,6 +1216,8 @@
 
    -    public function patch(string $url, string $token, ?array $data = null): array;
    +    public function patch(PaymentMethodInterface $paymentMethod, string $url, ?array $data = null): array;
+   +
+   +    public function delete(PaymentMethodInterface $paymentMethod, string $url): array;
     }
    ```
 
