@@ -44,6 +44,8 @@ final class PayPalOnboardingPaymentMethodCreatorTest extends TestCase
         'partner_attribution_id' => 'sylius-ppcp4p-bn-code',
         'sandbox' => false,
         'use_authorize' => false,
+        'pay_later_enabled' => true,
+        'messaging_enabled' => true,
         'google_pay_enabled' => false,
         'apple_pay_enabled' => false,
         'onboarding_scope' => [
