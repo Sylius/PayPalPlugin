@@ -154,6 +154,41 @@ final class WebhookUrlProviderTest extends TestCase
         self::assertFalse($webhookUrlProvider->isNotifyUrl($paymentMethod, ''));
     }
 
+    public function test_it_tells_its_own_url_on_the_host_of_the_request_but_not_on_the_hostname_of_a_channel(): void
+    {
+        $webhookUrlProvider = new WebhookUrlProvider($this->urlGenerator, $this->request);
+        $paymentMethod = $this->paymentMethod('shop.example.com');
+
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://admin.example.com/payment-methods/PAYPAL'));
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'http://ADMIN.example.com/payment-methods/PAYPAL/'));
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://admin.example.com/paypal-webhook/api/'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://shop.example.com/payment-methods/PAYPAL'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://shop.example.com/paypal-webhook/api/'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://admin.example.com/payment-methods/OTHER'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, ''));
+    }
+
+    public function test_it_tells_its_own_url_on_the_configured_webhook_base_url(): void
+    {
+        $webhookUrlProvider = new WebhookUrlProvider($this->urlGenerator, $this->console, 'https://sylius.ngrok.dev');
+        $paymentMethod = $this->paymentMethod('shop.example.com');
+
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://sylius.ngrok.dev/payment-methods/PAYPAL'));
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://sylius.ngrok.dev/paypal-webhook/api/'));
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://admin.example.com/payment-methods/PAYPAL'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://shop.example.com/payment-methods/PAYPAL'));
+    }
+
+    public function test_it_tells_its_own_url_on_a_configured_webhook_base_url_with_a_trailing_slash(): void
+    {
+        $webhookUrlProvider = new WebhookUrlProvider($this->urlGenerator, $this->console, 'https://sylius.ngrok.dev:8443/');
+        $paymentMethod = $this->paymentMethod('shop.example.com');
+
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://sylius.ngrok.dev:8443/payment-methods/PAYPAL'));
+        self::assertTrue($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://sylius.ngrok.dev:8443/paypal-webhook/api/'));
+        self::assertFalse($webhookUrlProvider->isOwnUrl($paymentMethod, 'https://other.ngrok.dev:8443/payment-methods/PAYPAL'));
+    }
+
     public function test_it_keeps_a_non_default_port_and_the_base_path_of_the_request_context_in_the_legacy_url(): void
     {
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);

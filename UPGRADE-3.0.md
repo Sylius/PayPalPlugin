@@ -795,13 +795,32 @@
 
 1. **Removing a PayPal payment method unregisters its webhook.**
 
-   Once a PayPal payment method is removed, `sylius_paypal.listener.unregister_webhook` deletes the webhook stored
-   as its `webhook_id` at PayPal, so connecting the same account again does not leave a second webhook on the same
-   URL. It runs after the flush, or, when the flush is part of a transaction, as in the admin panel, once the request,
-   the command or the Messenger message is over, and only for a payment method that is no longer stored. A payment
-   method that could not be removed, as one with payments, keeps its webhook, and so does a webhook another PayPal
-   payment method still stores, as the one found on the legacy `/paypal-webhook/api/` URL. A webhook PayPal no longer
-   has is taken as unregistered, and any other PayPal API error is logged without stopping the removal.
+   Once a PayPal payment method is removed in the admin panel (`sylius.payment_method.post_delete`) or through the
+   admin API (`sylius_paypal.state_processor.unregister_webhook_remove` decorates
+   `api_platform.doctrine.orm.state.remove_processor`), `sylius_paypal.registrar.seller_webhook_unregisterer` deletes
+   the webhook stored as its `webhook_id` at PayPal, so connecting the same account again does not leave a second
+   webhook on the same URL. A payment method that could not be removed, as one with payments, keeps its webhook, and
+   so does a webhook another PayPal payment method still stores, as the one found on the legacy `/paypal-webhook/api/`
+   URL. A webhook is unregistered only when its URL, the stored `webhook_url` or, when none is stored, the one PayPal
+   returns for the webhook, is the notify or the legacy URL of the payment method on the configured webhook base URL
+   or on the host of the request (`WebhookUrlProviderInterface::isOwnUrl()`; the hostnames of the channels do not
+   count). So removing the payment method on a staging copy of the production database does not delete the production
+   webhook, as long as the staging environment does not keep the production `SYLIUS_PAYPAL_WEBHOOK_BASE_URL` either.
+   A webhook on another URL is kept and logged as a warning: when the admin panel or the admin API of the shop runs
+   on another host than the one the webhook was registered on, set `SYLIUS_PAYPAL_WEBHOOK_BASE_URL`
+   (`sylius_paypal.webhook_base_url`) so the webhook is still taken as the shop's own. A webhook PayPal no longer has
+   is taken as unregistered, and any other PayPal API error is logged without stopping the removal.
+
+   Code of your own that removes PayPal payment methods in another way calls the unregisterer once the removal is
+   committed:
+
+   ```php
+   $sellerWebhookUnregisterer->unregister($paymentMethod);
+   ```
+
+   Outside of a request, as in a console command or a Messenger handler, the host of the request is the one of the
+   router context (`framework.router.default_uri`, `localhost` by default), so set `SYLIUS_PAYPAL_WEBHOOK_BASE_URL`
+   or `framework.router.default_uri` there, or the webhook is kept.
 
    ```diff
     interface WebhookApiInterface
@@ -809,6 +828,15 @@
         public function register(PaymentMethodInterface $paymentMethod, string $webhookUrl): array;
    +
    +    public function unregister(PaymentMethodInterface $paymentMethod, string $webhookId): void;
+    }
+   ```
+
+   ```diff
+    interface WebhookUrlProviderInterface
+    {
+        public function isNotifyUrl(PaymentMethodInterface $paymentMethod, string $url): bool;
+   +
+   +    public function isOwnUrl(PaymentMethodInterface $paymentMethod, string $url): bool;
     }
    ```
 

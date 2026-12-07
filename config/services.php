@@ -15,6 +15,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sylius\Component\Payment\Model\PaymentInterface;
 use Sylius\PayPalPlugin\ApiPlatform\PaymentConfigurationProvider;
+use Sylius\PayPalPlugin\ApiPlatform\UnregisterWebhookRemoveProcessor;
 use Sylius\PayPalPlugin\Applicator\PaymentCaptureApplicator;
 use Sylius\PayPalPlugin\Applicator\PaymentCaptureApplicatorInterface;
 use Sylius\PayPalPlugin\Applicator\PaymentRefundApplicator;
@@ -49,9 +50,9 @@ use Sylius\PayPalPlugin\Enabler\PaymentMethodEnablerInterface;
 use Sylius\PayPalPlugin\Enabler\PayPalPaymentMethodEnabler;
 use Sylius\PayPalPlugin\Entity\PayPalWebhookEvent;
 use Sylius\PayPalPlugin\EventListener\Doctrine\RemovePayPalCredentialsListener;
-use Sylius\PayPalPlugin\EventListener\Doctrine\UnregisterWebhookListener;
 use Sylius\PayPalPlugin\EventListener\RemoveCachedAccessTokenListener;
 use Sylius\PayPalPlugin\EventListener\RemovePayPalPaymentDetailsListener;
+use Sylius\PayPalPlugin\EventListener\UnregisterWebhookListener;
 use Sylius\PayPalPlugin\Factory\ExpressOrderAddressFactory;
 use Sylius\PayPalPlugin\Factory\ExpressOrderAddressFactoryInterface;
 use Sylius\PayPalPlugin\Factory\PayPalItemFactory;
@@ -132,6 +133,8 @@ use Sylius\PayPalPlugin\Registrar\SellerWebhookEventTypesRegistrar;
 use Sylius\PayPalPlugin\Registrar\SellerWebhookEventTypesRegistrarInterface;
 use Sylius\PayPalPlugin\Registrar\SellerWebhookRegistrar;
 use Sylius\PayPalPlugin\Registrar\SellerWebhookRegistrarInterface;
+use Sylius\PayPalPlugin\Registrar\SellerWebhookUnregisterer;
+use Sylius\PayPalPlugin\Registrar\SellerWebhookUnregistererInterface;
 use Sylius\PayPalPlugin\Remover\PayPalPaymentDetailsRemover;
 use Sylius\PayPalPlugin\Remover\PayPalPaymentDetailsRemoverInterface;
 use Sylius\PayPalPlugin\Repository\PayPalWebhookEventRepository;
@@ -172,7 +175,6 @@ use Sylius\PayPalPlugin\Verifier\ThreeDSecureVerifierInterface;
 use Sylius\PayPalPlugin\Verifier\WebhookRequestVerifier;
 use Sylius\PayPalPlugin\Verifier\WebhookRequestVerifierInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 
 return static function (ContainerConfigurator $container) {
     $services = $container->services();
@@ -225,17 +227,15 @@ return static function (ContainerConfigurator $container) {
         ->tag('doctrine.event_listener', ['event' => 'preRemove']);
 
     $services->set('sylius_paypal.listener.unregister_webhook', UnregisterWebhookListener::class)
+        ->args([service('sylius_paypal.registrar.seller_webhook_unregisterer')])
+        ->tag('kernel.event_listener', ['event' => 'sylius.payment_method.post_delete']);
+
+    $services->set('sylius_paypal.state_processor.unregister_webhook_remove', UnregisterWebhookRemoveProcessor::class)
+        ->decorate('api_platform.doctrine.orm.state.remove_processor', null, 0, ContainerInterface::IGNORE_ON_INVALID_REFERENCE)
         ->args([
-            service('sylius_paypal.api.webhook'),
-            service('sylius.repository.payment_method'),
-            service('monolog.logger.paypal'),
-        ])
-        ->tag('doctrine.event_listener', ['event' => 'postRemove'])
-        ->tag('doctrine.event_listener', ['event' => 'postFlush'])
-        ->tag('kernel.event_listener', ['event' => 'kernel.terminate', 'method' => 'unregister'])
-        ->tag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'unregister'])
-        ->tag('kernel.event_listener', ['event' => WorkerMessageHandledEvent::class, 'method' => 'unregister'])
-        ->tag('kernel.reset', ['method' => 'reset']);
+            service('.inner'),
+            service('sylius_paypal.registrar.seller_webhook_unregisterer'),
+        ]);
 
     $services->set('sylius_paypal.listener.remove_paypal_payment_details', RemovePayPalPaymentDetailsListener::class)
         ->args([service('sylius_paypal.remover.payment_details')])
@@ -639,6 +639,18 @@ return static function (ContainerConfigurator $container) {
         ]);
 
     $services->alias(SellerWebhookRegistrarInterface::class, 'sylius_paypal.registrar.seller_webhook');
+
+    $services->set('sylius_paypal.registrar.seller_webhook_unregisterer', SellerWebhookUnregisterer::class)
+        ->args([
+            service('sylius_paypal.api.webhook'),
+            service('sylius_paypal.api.generic'),
+            service('sylius_paypal.provider.host'),
+            service('sylius_paypal.provider.webhook_url'),
+            service('sylius.repository.payment_method'),
+            service('monolog.logger.paypal'),
+        ]);
+
+    $services->alias(SellerWebhookUnregistererInterface::class, 'sylius_paypal.registrar.seller_webhook_unregisterer');
 
     $services->set('sylius_paypal.creator.paypal_order', PayPalOrderCreator::class)
         ->args([
