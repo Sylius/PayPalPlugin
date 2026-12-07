@@ -287,7 +287,8 @@ return static function (ContainerConfigurator $container) {
 
     $services->alias(ExperienceContextProviderInterface::class, 'sylius_paypal.provider.experience_context');
 
-    $services->set('sylius_paypal.provider.paypal_payment_source', PayPalPaymentSourceProvider::class);
+    $services->set('sylius_paypal.provider.paypal_payment_source', PayPalPaymentSourceProvider::class)
+        ->args([service('sylius_paypal.provider.vault_request')]);
 
     $services->alias(PayPalPaymentSourceProviderInterface::class, 'sylius_paypal.provider.paypal_payment_source');
 
@@ -326,7 +327,10 @@ return static function (ContainerConfigurator $container) {
     $services->alias(PayPalItemDataProviderInterface::class, 'sylius_paypal.provider.paypal_item_data');
 
     $services->set('sylius_paypal.factory.paypal_item', PayPalItemFactory::class)
-        ->args([service('router')]);
+        ->args([
+            service('router'),
+            service('request_stack'),
+        ]);
 
     $services->alias(PayPalItemFactoryInterface::class, 'sylius_paypal.factory.paypal_item');
 
@@ -414,6 +418,7 @@ return static function (ContainerConfigurator $container) {
             service('sylius_paypal.processor.locale'),
             service('sylius_paypal.provider.eligible_redirect_payment_sources'),
             service('sylius_paypal.checker.payment_source_enabled'),
+            service('sylius_paypal.provider.vault_request'),
         ]);
 
     $services->alias(PaymentSdkConfigurationProviderInterface::class, 'sylius_paypal.provider.payment_sdk_configuration');
@@ -583,6 +588,7 @@ return static function (ContainerConfigurator $container) {
     $services->set('sylius_paypal.resolver.webhook_event_payment', WebhookEventPaymentResolver::class)
         ->args([
             service('sylius_paypal.repository.query.paypal_payment'),
+            service('sylius_paypal.repository.query.paypal_payment'),
         ]);
 
     $services->alias(WebhookEventPaymentResolverInterface::class, 'sylius_paypal.resolver.webhook_event_payment');
@@ -666,6 +672,8 @@ return static function (ContainerConfigurator $container) {
             service('sylius_paypal.checker.payer_action'),
             service('sylius_paypal.provider.current_paypal_locale'),
             service('sylius_paypal.provider.host'),
+            service('sylius_paypal.provider.vault_request'),
+            service('sylius_paypal.provider.product_variant_vault_request'),
         ])
         ->tag('twig.extension');
 

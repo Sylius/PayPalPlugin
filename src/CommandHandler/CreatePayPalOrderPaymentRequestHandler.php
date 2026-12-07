@@ -15,6 +15,7 @@ namespace Sylius\PayPalPlugin\CommandHandler;
 
 use Sylius\Abstraction\StateMachine\StateMachineInterface;
 use Sylius\Bundle\PaymentBundle\Provider\PaymentRequestProviderInterface;
+use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Sylius\Component\Payment\Model\PaymentRequestInterface;
 use Sylius\Component\Payment\PaymentRequestTransitions;
@@ -24,7 +25,9 @@ use Sylius\PayPalPlugin\Command\CreatePayPalOrderPaymentRequest;
 use Sylius\PayPalPlugin\Creator\PayPalOrderCreatorInterface;
 use Sylius\PayPalPlugin\Exception\InvalidPayerDataException;
 use Sylius\PayPalPlugin\Exception\PayPalApiException;
+use Sylius\PayPalPlugin\Model\PayPalVaultedCredential;
 use Sylius\PayPalPlugin\Provider\PayPalPaymentSourceProviderInterface;
+use Sylius\PayPalPlugin\Provider\PayPalVaultRequestProviderInterface;
 
 final class CreatePayPalOrderPaymentRequestHandler
 {
@@ -45,8 +48,19 @@ final class CreatePayPalOrderPaymentRequestHandler
         private readonly PaymentSourceEnabledCheckerInterface $paymentSourceEnabledChecker,
         private readonly PaymentAuthorizationCheckerInterface $paymentAuthorizationChecker,
         StateMachineInterface $stateMachine,
+        private readonly ?PayPalVaultRequestProviderInterface $vaultRequestProvider = null,
     ) {
         $this->stateMachine = $stateMachine;
+
+        if (null === $this->vaultRequestProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '3.1',
+                'Not passing an instance of %s to %s constructor is deprecated and will be required in 4.0.',
+                PayPalVaultRequestProviderInterface::class,
+                self::class,
+            );
+        }
     }
 
     public function __invoke(CreatePayPalOrderPaymentRequest $createPayPalOrderPaymentRequest): void
@@ -87,6 +101,25 @@ final class CreatePayPalOrderPaymentRequestHandler
 
         /** @var PaymentInterface $payment */
         $payment = $paymentRequest->getPayment();
+        /** @var OrderInterface $order */
+        $order = $payment->getOrder();
+
+        $vaultRequirement = $this->vaultRequestProvider?->provide($order, $payment->getMethod());
+        if (false === $vaultRequirement?->isMet()) {
+            $this->failWithReason($paymentRequest, 'This payment needs a payment method saved for later charges, but the merchant cannot save payment methods with PayPal yet.');
+
+            return;
+        }
+
+        if (
+            !in_array($paymentSource, PayPalVaultedCredential::PAYMENT_SOURCES, true) &&
+            null !== $vaultRequirement?->vaultRequest()
+        ) {
+            $this->failWithReason($paymentRequest, 'This payment can be paid only with a PayPal wallet or a card, which PayPal saves for later charges.');
+
+            return;
+        }
+
         $hash = (string) $paymentRequest->getId();
         $payUrl = $createPayPalOrderPaymentRequest->getReturnUrl();
 
