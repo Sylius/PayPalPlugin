@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Doctrine\ORM\EntityRepository;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Sylius\PayPalPlugin\Api\AuthorizeClientApi;
@@ -69,6 +68,8 @@ use Sylius\PayPalPlugin\Provider\WebhookIdProvider;
 use Sylius\PayPalPlugin\Provider\WebhookIdProviderInterface;
 use Sylius\PayPalPlugin\Remover\CachedAccessTokenRemover;
 use Sylius\PayPalPlugin\Remover\CachedAccessTokenRemoverInterface;
+use Sylius\PayPalPlugin\Repository\PayPalCredentialsRepository;
+use Sylius\PayPalPlugin\Repository\PayPalCredentialsRepositoryInterface;
 use Sylius\PayPalPlugin\Updater\WebhookIdUpdater;
 use Sylius\PayPalPlugin\Updater\WebhookIdUpdaterInterface;
 
@@ -124,9 +125,11 @@ return static function (ContainerConfigurator $container) {
 
     $services->alias(AuthorizeClientApiInterface::class, 'sylius_paypal.api.authorize_client');
 
-    $services->set('sylius_paypal.repository.paypal_credentials', EntityRepository::class)
+    $services->set('sylius_paypal.repository.paypal_credentials', PayPalCredentialsRepository::class)
         ->args([PayPalCredentials::class])
         ->factory([service('doctrine.orm.entity_manager'), 'getRepository']);
+
+    $services->alias(PayPalCredentialsRepositoryInterface::class, 'sylius_paypal.repository.paypal_credentials');
 
     $services->set('sylius_paypal.api.cache_authorize_client', CacheAuthorizeClientApi::class)
         ->args([

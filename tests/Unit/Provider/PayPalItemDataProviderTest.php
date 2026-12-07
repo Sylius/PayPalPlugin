@@ -564,4 +564,27 @@ final class PayPalItemDataProviderTest extends TestCase
 
         self::assertEquals($expected, $result);
     }
+
+    #[Test]
+    public function sums_the_whole_units_paypal_gets_for_a_currency_without_decimals(): void
+    {
+        $order = $this->createMock(OrderInterface::class);
+        $orderItem = $this->createMock(OrderItemInterface::class);
+
+        $order->method('getItems')->willReturn(new ArrayCollection([$orderItem]));
+        $order->method('isShippingRequired')->willReturn(true);
+        $order->method('getCurrencyCode')->willReturn('JPY');
+        $orderItem->method('getProductName')->willReturn('PRODUCT_ONE');
+        $orderItem->method('getUnitPrice')->willReturn(2029);
+        $orderItem->method('getQuantity')->willReturn(3);
+
+        $this->orderItemNonNeutralTaxesProvider->method('provide')->with($orderItem)->willReturn([610]);
+
+        $result = $this->provider->provide($order);
+
+        self::assertSame('60', $result['total_item_value']);
+        self::assertSame('6', $result['total_tax']);
+        self::assertSame(['20', '20'], array_map(static fn (array $item): string => $item['unit_amount']['value'], $result['items']));
+        self::assertSame(['2', '2'], array_map(static fn (array $item): string => $item['tax']['value'], $result['items']));
+    }
 }

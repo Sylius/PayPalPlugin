@@ -27,6 +27,7 @@ use Sylius\Component\Core\Repository\ShippingMethodRepositoryInterface;
 use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
 use Sylius\Component\Payment\PaymentTransitions;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Api\OrderDetailsApiInterface;
 use Sylius\PayPalPlugin\Api\UpdateOrderApiInterface;
 use Sylius\PayPalPlugin\Exception\PaymentAmountMismatchException;
@@ -148,7 +149,7 @@ final readonly class ExpressCheckoutCompleter implements ExpressCheckoutComplete
 
     private function isLowerThanApproved(OrderInterface $order, PayPalOrderDetails $payPalOrder): bool
     {
-        return $order->getTotal() < $payPalOrder->amount();
+        return AmountUtils::roundToCurrency($order->getTotal(), (string) $order->getCurrencyCode()) < $payPalOrder->amount();
     }
 
     private function lowerApprovedAmount(PaymentInterface $payment, string $payPalOrderId): bool
@@ -169,6 +170,8 @@ final readonly class ExpressCheckoutCompleter implements ExpressCheckoutComplete
         } catch (PayPalApiException) {
             return false;
         }
+
+        $payment->setDetails(PayPalPaymentDetails::fromPayment($payment)->withAmount((int) $payment->getAmount())->toArray());
 
         return true;
     }

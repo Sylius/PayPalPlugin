@@ -243,10 +243,18 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
         $this->paymentMethod->method('getGatewayConfig')->willReturn($this->gatewayConfig());
 
+        $this->payment->method('getAmount')->willReturn(9000);
+
         $this->updateOrderApi->expects(self::once())->method('update')->with($this->paymentMethod, 'PAYPAL-ORDER', $this->payment, 'REFERENCE', 'MERCHANT');
         $this->order->expects(self::never())->method('removePayment');
+        $storedDetails = [];
+        $this->payment->method('setDetails')->willReturnCallback(static function (array $details) use (&$storedDetails): void {
+            $storedDetails[] = $details;
+        });
 
         $this->completer->complete($this->payment);
+
+        self::assertSame(9000, end($storedDetails)['payment_amount'] ?? null);
 
         self::assertSame([
             OrderCheckoutTransitions::TRANSITION_ADDRESS,
@@ -283,6 +291,23 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->paymentMethod->method('getGatewayConfig')->willReturn($this->gatewayConfig());
         $this->updateOrderApi->method('update')->willThrowException(new PayPalApiRequestException('PATCH', 'v2/checkout/orders/PAYPAL-ORDER', 422));
 
+        $this->order->expects(self::once())->method('removePayment')->with($this->payment);
+        $this->payment->method('setDetails')->willReturnCallback(static function (array $details): void {
+            self::assertArrayNotHasKey('payment_amount', $details);
+        });
+
+        $this->expectException(PaymentAmountMismatchException::class);
+
+        $this->completer->complete($this->payment);
+    }
+
+    public function test_it_does_not_lower_the_approved_amount_to_the_same_whole_units_of_a_currency_without_decimals(): void
+    {
+        $this->givenAnAddressedOrderWithTotal(9960);
+        $this->order->method('getCurrencyCode')->willReturn('JPY');
+        $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
+
+        $this->updateOrderApi->expects(self::never())->method('update');
         $this->order->expects(self::once())->method('removePayment')->with($this->payment);
 
         $this->expectException(PaymentAmountMismatchException::class);

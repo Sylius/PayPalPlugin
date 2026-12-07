@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sylius\PayPalPlugin\Verifier;
 
 use Sylius\Component\Core\Model\PaymentInterface;
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Exception\PaymentAmountMismatchException;
 use Sylius\PayPalPlugin\Model\PayPalOrderDetails;
 use Sylius\PayPalPlugin\Model\PayPalPaymentDetails;
@@ -23,8 +24,9 @@ final class PaymentAmountVerifier implements PaymentAmountVerifierInterface
     public function verify(PaymentInterface $payment, ?PayPalOrderDetails $payPalOrderDetails = null): void
     {
         $totalAmount = $payPalOrderDetails?->amount() ?? $this->getPaymentAmountFromDetails($payment);
+        $currencyCode = (string) $payment->getCurrencyCode();
 
-        if ($payment->getOrder()->getTotal() !== $totalAmount) {
+        if (AmountUtils::roundToCurrency($payment->getOrder()->getTotal(), $currencyCode) !== AmountUtils::roundToCurrency($totalAmount, $currencyCode)) {
             throw new PaymentAmountMismatchException();
         }
     }

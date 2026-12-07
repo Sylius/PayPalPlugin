@@ -69,6 +69,8 @@ export default class extends Controller {
             return;
         }
 
+        this.errorReported = false;
+
         try {
             await paymentSession.start({ presentationMode: 'auto' }, session.startAttempt(paymentSource));
         } catch (error) {
@@ -81,6 +83,7 @@ export default class extends Controller {
             }
 
             console.error('paymentSession.start() failed:', error);
+            await this.onError(error);
         }
     }
 
@@ -100,6 +103,11 @@ export default class extends Controller {
     }
 
     async onError(error) {
+        if (this.errorReported) {
+            return;
+        }
+        this.errorReported = true;
+
         if (this.session?.currentApproveUrl()) {
             console.error('PayPal payment failed:', error);
             window.location.href = this.session.currentApproveUrl();
