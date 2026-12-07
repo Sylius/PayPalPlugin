@@ -1,4 +1,10 @@
 sylius_paypal:
+    payment_request:
+        action_not_allowed: 'No se puede solicitar la acción «{{ action }}» para un pago de PayPal.'
+        action_not_matching_payment_method: 'Este método de pago de PayPal acepta pagos con la acción «{{ expected_action }}», no «{{ action }}».'
+        payload_invalid: 'El payload solo debe contener el «payment_source» con el que se paga.'
+        payment_method_not_available: 'Este método de pago de PayPal no está disponible en el canal del pedido.'
+        payment_source_not_available: 'La fuente de pago «{{ payment_source }}» no está disponible para este método de pago.'
     shipment_tracking:
         carrier_invalid: 'Este transportista no es compatible.'
         carrier_name_other_required: 'Indica el nombre del transportista cuando selecciones «Otro».'

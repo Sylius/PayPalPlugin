@@ -26,6 +26,20 @@ final class AmountUtils
         return number_format($amount / 100, self::decimals($currencyCode), '.', '');
     }
 
+    public static function roundToCurrency(int $amount, string $currencyCode): int
+    {
+        if (self::hasDecimals($currencyCode)) {
+            return $amount;
+        }
+
+        return (int) round($amount / 100) * 100;
+    }
+
+    public static function hasDecimals(string $currencyCode): bool
+    {
+        return 0 !== self::decimals($currencyCode);
+    }
+
     public static function toMinorUnits(string $value): int
     {
         return (int) round(round((float) $value, 2) * 100);

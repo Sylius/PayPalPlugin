@@ -17,6 +17,8 @@ use Sylius\Component\Core\Model\PaymentMethodInterface;
 
 interface PayPalCredentialsInterface
 {
+    public function id(): string;
+
     public function paymentMethod(): PaymentMethodInterface;
 
     public function accessToken(): string;
@@ -25,5 +27,9 @@ interface PayPalCredentialsInterface
 
     public function expirationTime(): \DateTime;
 
-    public function isExpired(): bool;
+    public function refresh(string $accessToken, \DateTime $creationTime, int $expiresIn): void;
+
+    public function expire(): void;
+
+    public function isExpired(\DateTimeInterface $now): bool;
 }

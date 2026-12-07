@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Model;
 
+use Sylius\PayPalPlugin\AmountUtils;
+
 final readonly class PayPalShippingOption
 {
     public const TYPE_SHIPPING = 'SHIPPING';
@@ -81,7 +83,7 @@ final readonly class PayPalShippingOption
     {
         return [
             'currency_code' => $this->currencyCode,
-            'value' => number_format($this->amount / 100, 2, '.', ''),
+            'value' => AmountUtils::toPayPalValue($this->amount, $this->currencyCode),
         ];
     }
 }

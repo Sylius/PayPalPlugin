@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Model;
 
+use Sylius\PayPalPlugin\AmountUtils;
+
 final readonly class PayPalItem
 {
     public function __construct(
@@ -34,12 +36,12 @@ final readonly class PayPalItem
         $item = [
             'name' => $this->name,
             'unit_amount' => [
-                'value' => number_format($this->unitPrice / 100, 2, '.', ''),
+                'value' => AmountUtils::toPayPalValue($this->unitPrice, $this->currencyCode),
                 'currency_code' => $this->currencyCode,
             ],
             'quantity' => $this->quantity,
             'tax' => [
-                'value' => number_format($this->tax / 100, 2, '.', ''),
+                'value' => AmountUtils::toPayPalValue($this->tax, $this->currencyCode),
                 'currency_code' => $this->currencyCode,
             ],
             'category' => $this->category,

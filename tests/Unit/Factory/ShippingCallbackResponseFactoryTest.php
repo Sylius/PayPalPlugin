@@ -161,4 +161,22 @@ final class ShippingCallbackResponseFactoryTest extends TestCase
 
         self::assertSame(['amount', 'shipping_options'], array_keys($response['purchase_units'][0]));
     }
+
+    public function test_it_gives_the_tax_total_of_a_currency_without_decimals_in_whole_units(): void
+    {
+        $amount = ['currency_code' => 'JPY', 'value' => '135', 'breakdown' => [
+            'item_total' => ['currency_code' => 'JPY', 'value' => '100'],
+            'tax_total' => ['currency_code' => 'JPY', 'value' => '7'],
+            'shipping' => ['currency_code' => 'JPY', 'value' => '28'],
+        ]];
+        $options = new PayPalShippingOptions(new PayPalShippingOption('dhl', 'DHL', 'JPY', 2550, true));
+
+        $amount = $this->factory
+            ->create('PAYPAL_ORDER_ID', self::PURCHASE_UNIT, $amount, $options)['purchase_units'][0]['amount']
+        ;
+
+        self::assertSame(['currency_code' => 'JPY', 'value' => '26'], $amount['breakdown']['shipping']);
+        self::assertSame(['currency_code' => 'JPY', 'value' => '9'], $amount['breakdown']['tax_total']);
+        self::assertSame('135', $amount['value']);
+    }
 }
