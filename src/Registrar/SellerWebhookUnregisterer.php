@@ -36,8 +36,7 @@ final readonly class SellerWebhookUnregisterer implements SellerWebhookUnregiste
         private WebhookUrlProviderInterface $webhookUrlProvider,
         private PaymentMethodRepositoryInterface $paymentMethodRepository,
         private LoggerInterface $logger,
-    )
-    {
+    ) {
     }
 
     public function unregister(PaymentMethodInterface $paymentMethod): void
@@ -76,9 +75,8 @@ final readonly class SellerWebhookUnregisterer implements SellerWebhookUnregiste
     private function registeredUrl(
         PaymentMethodInterface $paymentMethod,
         PayPalGatewayConfig $config,
-        string $webhookId
-    ): ?string
-    {
+        string $webhookId,
+    ): ?string {
         $webhook = $this->genericApi->get(
             $paymentMethod,
             $this->hostProvider->getApiBaseUrlForMode($config->isSandbox()) . 'v1/notifications/webhooks/' . $webhookId,
@@ -100,7 +98,7 @@ final readonly class SellerWebhookUnregisterer implements SellerWebhookUnregiste
 
     private function hasCredentials(PaymentMethodInterface $paymentMethod): bool
     {
-        $config = (array)$paymentMethod->getGatewayConfig()?->getConfig();
+        $config = (array) $paymentMethod->getGatewayConfig()?->getConfig();
 
         return isset($config[PayPalGatewayConfig::CLIENT_ID], $config[PayPalGatewayConfig::CLIENT_SECRET]);
     }
