@@ -277,8 +277,8 @@ Each method is controlled per payment method by a toggle in its gateway config. 
 | Key | Default | Where |
 |---|---|---|
 | `express_checkout_enabled` | `true` | PayPal, Pay Later and Venmo buttons on the product and cart pages and on the checkout payment step; when `false`, `sylius_paypal_shop_add_to_cart`, `sylius_paypal_shop_create_paypal_order_from_cart` and `sylius_paypal_shop_create_paypal_order_from_payment_page` return `400` |
-| `pay_later_enabled` | `false` | Pay Later button on the product, cart, checkout and payment pages |
-| `messaging_enabled` | `false` | `<paypal-message>` on the product, cart and checkout pages; needs `pay_later_enabled` too |
+| `pay_later_enabled` | `false`, `true` for a new payment method | Pay Later button on the product, cart, checkout and payment pages |
+| `messaging_enabled` | `false`, `true` for a new payment method | `<paypal-message>` on the product, cart and checkout pages; needs `pay_later_enabled` too |
 | `venmo_enabled` | `false` | `<venmo-button>` on the product, cart, checkout and payment pages |
 | `google_pay_enabled` | `false`, `true` for a new payment method | payment page |
 | `apple_pay_enabled` | `false`, `true` for a new payment method | payment page |
@@ -286,8 +286,9 @@ Each method is controlled per payment method by a toggle in its gateway config. 
 | `card_three_d_secure_always` | `false` | sends `SCA_ALWAYS` instead of `SCA_WHEN_REQUIRED` for card payments |
 
 The defaults apply to existing payment methods too, whose stored config does not carry these keys yet. A payment
-method created through onboarding or the sandbox flow starts with `google_pay_enabled` and `apple_pay_enabled`
-set to `true`; both still need the prerequisites below.
+method created through onboarding or the sandbox flow starts with `pay_later_enabled`, `messaging_enabled`,
+`google_pay_enabled` and `apple_pay_enabled` set to `true`; Google Pay and Apple Pay still need the prerequisites
+below.
 
 Prerequisites the plugin cannot handle for you:
 
