@@ -16,16 +16,12 @@ namespace Tests\Sylius\PayPalPlugin\Unit\Processor\Webhook;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\PaymentInterface;
-use Sylius\PayPalPlugin\Mapper\PayPalOrderDetailsMapperInterface;
-use Sylius\PayPalPlugin\Model\PayPalOrderDetails;
 use Sylius\PayPalPlugin\Processor\PaymentSettlementProcessorInterface;
 use Sylius\PayPalPlugin\Processor\Webhook\SettlePaymentWebhookEventProcessor;
 
 final class SettlePaymentWebhookEventProcessorTest extends TestCase
 {
     private PaymentSettlementProcessorInterface&MockObject $paymentSettlementProcessor;
-
-    private PayPalOrderDetailsMapperInterface&MockObject $payPalOrderDetailsMapper;
 
     private SettlePaymentWebhookEventProcessor $processor;
 
@@ -34,9 +30,7 @@ final class SettlePaymentWebhookEventProcessorTest extends TestCase
         parent::setUp();
         $this->paymentSettlementProcessor = $this->createMock(PaymentSettlementProcessorInterface::class);
 
-        $this->payPalOrderDetailsMapper = $this->createMock(PayPalOrderDetailsMapperInterface::class);
-
-        $this->processor = new SettlePaymentWebhookEventProcessor($this->paymentSettlementProcessor, $this->payPalOrderDetailsMapper);
+        $this->processor = new SettlePaymentWebhookEventProcessor($this->paymentSettlementProcessor);
     }
 
     public function test_it_settles_the_payment_against_the_paypal_order_of_the_capture(): void
@@ -58,18 +52,5 @@ final class SettlePaymentWebhookEventProcessorTest extends TestCase
         $this->paymentSettlementProcessor->expects(self::once())->method('settle')->with($payment, null, null);
 
         $this->processor->process('PAYMENT.CAPTURE.PENDING', ['id' => 'CAPTURE_ID'], $payment);
-    }
-
-    public function test_it_settles_the_payment_with_a_completed_checkout_order_it_already_has(): void
-    {
-        $payment = $this->createStub(PaymentInterface::class);
-        $order = ['id' => 'PAYPAL_ORDER_ID', 'status' => 'COMPLETED'];
-
-        $payPalOrderDetails = new PayPalOrderDetails('PAYPAL_ORDER_ID', 'COMPLETED');
-
-        $this->payPalOrderDetailsMapper->expects(self::once())->method('map')->with($order)->willReturn($payPalOrderDetails);
-        $this->paymentSettlementProcessor->expects(self::once())->method('settle')->with($payment, $payPalOrderDetails, 'PAYPAL_ORDER_ID');
-
-        $this->processor->process('CHECKOUT.ORDER.COMPLETED', $order, $payment);
     }
 }

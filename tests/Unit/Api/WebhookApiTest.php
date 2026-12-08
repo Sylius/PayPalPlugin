@@ -45,7 +45,6 @@ final class WebhookApiTest extends TestCase
                 'url' => 'https://shop.example.com/payment-methods/PAYPAL',
                 'event_types' => [
                     ['name' => 'CHECKOUT.ORDER.APPROVED'],
-                    ['name' => 'CHECKOUT.ORDER.COMPLETED'],
                     ['name' => 'PAYMENT.CAPTURE.COMPLETED'],
                     ['name' => 'PAYMENT.CAPTURE.DENIED'],
                     ['name' => 'PAYMENT.CAPTURE.DECLINED'],
