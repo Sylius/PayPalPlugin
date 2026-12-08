@@ -90,6 +90,8 @@ final readonly class CaptureHttpResponseProvider implements HttpResponseProvider
     {
         if ($this->isThreeDSecure($paymentRequest, CapturePayPalOrderPaymentRequestHandler::THREE_D_SECURE_DECLINED)) {
             $this->addFlash($request, 'error', 'sylius_paypal.three_d_secure_declined');
+        } elseif (PaymentInterface::STATE_FAILED === $payment->getState() || $this->isDeclined($paymentRequest)) {
+            $this->addFlash($request, 'error', 'sylius_paypal.payment_declined');
         } elseif (PaymentInterface::STATE_NEW === $payment->getState()) {
             $this->addFlash($request, 'error', 'sylius_paypal.something_went_wrong');
         }
@@ -141,6 +143,11 @@ final readonly class CaptureHttpResponseProvider implements HttpResponseProvider
     private function isThreeDSecure(PaymentRequestInterface $paymentRequest, string $outcome): bool
     {
         return $outcome === ($paymentRequest->getResponseData()[CapturePayPalOrderPaymentRequestHandler::THREE_D_SECURE] ?? null);
+    }
+
+    private function isDeclined(PaymentRequestInterface $paymentRequest): bool
+    {
+        return true === ($paymentRequest->getResponseData()[CapturePayPalOrderPaymentRequestHandler::RESPONSE_DECLINED] ?? null);
     }
 
     private function isPayerAtTheBank(PaymentRequestInterface $paymentRequest): bool

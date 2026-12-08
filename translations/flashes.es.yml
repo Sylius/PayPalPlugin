@@ -10,6 +10,7 @@ sylius_paypal:
     payment_cancellation_pending: 'El pago no se ha completado en el banco. En cuanto PayPal lo confirme, podrás volver a pagar el pedido.'
     payment_cancelled: 'Se ha cancelado el pago con PayPal'
     payment_capture_pending: 'PayPal está procesando la captura. El pago se marcará como completado en cuanto PayPal la confirme.'
+    payment_declined: 'Tu pago ha sido rechazado. Inténtalo de nuevo o usa otro método de pago.'
     payment_enabled: 'Se acaba de activar el pago con PayPal.'
     payment_not_captured: 'No se ha capturado el pago. %reason%'
     payment_not_enabled: 'No se ha podido activar el pago con PayPal. Inténtalo de nuevo más tarde.'

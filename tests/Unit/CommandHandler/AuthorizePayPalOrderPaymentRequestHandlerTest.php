@@ -194,7 +194,7 @@ final class AuthorizePayPalOrderPaymentRequestHandlerTest extends TestCase
             new PayPalApiRequestException('POST', 'v2/checkout/orders/PAYPAL_ORDER_ID/authorize', 422, 'UNPROCESSABLE_ENTITY', issues: ['INSTRUMENT_DECLINED']),
         );
 
-        $paymentRequest->expects(self::once())->method('setResponseData')->with(['reason' => 'PayPal declined the payment method. Choose another one.']);
+        $paymentRequest->expects(self::once())->method('setResponseData')->with(['reason' => 'PayPal declined the payment method. Choose another one.', 'declined' => true]);
 
         ($this->handler)(new AuthorizePayPalOrderPaymentRequest('PAYMENT_REQUEST_HASH'));
 

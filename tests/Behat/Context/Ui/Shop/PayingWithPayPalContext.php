@@ -21,6 +21,7 @@ use Sylius\Behat\Service\SharedStorageInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
 use Tests\Sylius\PayPalPlugin\Behat\Mocker\PayPalApiMocker;
 use Tests\Sylius\PayPalPlugin\Behat\Page\Shop\PayWithPayPalPage;
 use Webmozart\Assert\Assert;
@@ -30,6 +31,8 @@ final readonly class PayingWithPayPalContext implements Context
     private const THREE_D_SECURE_AUTHENTICATION_STATUS = 'paypal_three_d_secure_authentication_status';
 
     private const APPROVE_URL = 'paypal_approve_url';
+
+    private const CAPTURE_STATUS = 'paypal_capture_status';
 
     public function __construct(
         private SharedStorageInterface $sharedStorage,
@@ -43,6 +46,13 @@ final readonly class PayingWithPayPalContext implements Context
     public function payPalWillApproveTheCaptureOfMyCardPayment(): void
     {
         $this->sharedStorage->set(self::THREE_D_SECURE_AUTHENTICATION_STATUS, 'Y');
+    }
+
+    #[Given('PayPal will decline the capture of my card payment')]
+    public function payPalWillDeclineTheCaptureOfMyCardPayment(): void
+    {
+        $this->sharedStorage->set(self::THREE_D_SECURE_AUTHENTICATION_STATUS, 'Y');
+        $this->sharedStorage->set(self::CAPTURE_STATUS, 'DECLINED');
     }
 
     #[Given('PayPal will decline the 3D Secure challenge for my card payment')]
@@ -98,6 +108,7 @@ final readonly class PayingWithPayPalContext implements Context
             $this->payPalApiMocker->mockUpdateOrderAddress();
             $this->payPalApiMocker->mockCapture();
             $this->payPalApiMocker->mockOrderDetailsWithCapture(
+                captureStatus: $this->sharedStorage->has(self::CAPTURE_STATUS) ? (string) $this->sharedStorage->get(self::CAPTURE_STATUS) : 'COMPLETED',
                 value: number_format($this->order()->getTotal() / 100, 2, '.', ''),
                 currencyCode: (string) $this->order()->getCurrencyCode(),
             );
@@ -167,6 +178,15 @@ final readonly class PayingWithPayPalContext implements Context
         );
         Assert::notNull($this->lastPayment(PaymentInterface::STATE_FAILED), 'The declined card payment was not failed.');
         Assert::notNull($this->lastPayment(PaymentInterface::STATE_NEW), 'The order is not payable again.');
+    }
+
+    #[Then('I should be notified that my payment has been declined')]
+    public function iShouldBeNotifiedThatMyPaymentHasBeenDeclined(): void
+    {
+        Assert::inArray(
+            'Your payment was declined. Please, try again or choose another payment method.',
+            $this->client->getCrawler()->filter('[data-test-flash-messages]')->each(static fn (Crawler $message): string => $message->text()),
+        );
     }
 
     #[Then('the card payment should require a retry, returning the buyer to the payment page')]

@@ -10,6 +10,7 @@ sylius_paypal:
     payment_cancellation_pending: 'De betaling is niet afgerond bij de bank. Zodra PayPal dit bevestigt, kunt u de bestelling opnieuw betalen.'
     payment_cancelled: 'PayPal betaling is geannuleerd'
     payment_capture_pending: 'PayPal verwerkt de incasso. De betaling wordt als voltooid gemarkeerd zodra PayPal deze bevestigt.'
+    payment_declined: 'Uw betaling is geweigerd. Probeer het alstublieft opnieuw of gebruik een andere betaalmethode.'
     payment_enabled: 'PayPal betaling is zojuist ingeschakeld.'
     payment_not_captured: 'De betaling is niet geïncasseerd. %reason%'
     payment_not_enabled: 'PayPal betaling kon niet worden ingeschakeld. Probeer het later nog eens.'
