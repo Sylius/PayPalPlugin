@@ -1,3 +1,5 @@
+{% deprecated 'The "@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig" template is deprecated and will be removed in 3.0.' package='sylius/paypal-plugin' version='2.2' %}
+
 {% if hookable_metadata.context.resource.gatewayConfig.factoryName|default('') == constant('Sylius\\PayPalPlugin\\DependencyInjection\\SyliusPayPalExtension::PAYPAL_FACTORY_NAME') %}
     <div class="bg-surface rounded mb-3">
         {% if sylius_is_paypal_sandbox() %}
@@ -5,7 +7,7 @@
                 <div class="d-flex gap-2">
                     {{ ux_icon('tabler:alert-triangle', { class: 'icon alert-icon text-orange me-1' }) }}
                     <div class="text-body">
-                        <strong>{{ 'sylius_paypal.mode_sandbox_title'|trans }}</strong>
+                        <strong>{{ 'sylius_paypal.mode_sandbox_title'|trans }}.</strong>
                         {{ 'sylius_paypal.mode_sandbox_description'|trans }}
                         <div class="text-muted mt-1">{{ 'sylius_paypal.mode_sandbox_go_live'|trans }}</div>
                     </div>
@@ -16,7 +18,7 @@
                 <div class="d-flex gap-2">
                     {{ ux_icon('tabler:circle-check', { class: 'icon alert-icon text-green me-1' }) }}
                     <div class="text-body">
-                        <strong>{{ 'sylius_paypal.mode_production_title'|trans }}</strong>
+                        <strong>{{ 'sylius_paypal.mode_production_title'|trans }}.</strong>
                         {{ 'sylius_paypal.mode_production_description'|trans }}
                     </div>
                 </div>

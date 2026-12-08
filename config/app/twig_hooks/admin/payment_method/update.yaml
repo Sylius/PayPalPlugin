@@ -9,6 +9,7 @@ sylius_twig_hooks:
             mode:
                 template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig'
                 priority: 600
+                enabled: false
             paypal_account:
                 template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/paypal_account.html.twig'
                 priority: 175
