@@ -162,7 +162,7 @@ final class CaptureHttpResponseProviderTest extends TestCase
     public static function declinedPayments(): iterable
     {
         yield 'capture or authorization refused by PayPal' => [['reason' => 'PayPal reported the capture as DECLINED.'], 'failed'];
-        yield 'payment method declined by PayPal' => [['reason' => 'PayPal declined the payment method. Choose another one.', 'declined' => true], 'new'];
+        yield 'payment method declined by PayPal' => [['reason' => 'PayPal declined the payment method. Choose another one.', 'instrument_declined' => true], 'new'];
     }
 
     /** @param array<string, mixed> $responseData */

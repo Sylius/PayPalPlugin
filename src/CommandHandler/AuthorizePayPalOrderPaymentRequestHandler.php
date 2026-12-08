@@ -90,7 +90,7 @@ final class AuthorizePayPalOrderPaymentRequestHandler
             return;
         } catch (PayPalApiException $exception) {
             $exception->hasIssue(self::INSTRUMENT_DECLINED)
-                ? $this->failAsDeclined($paymentRequest, 'PayPal declined the payment method. Choose another one.')
+                ? $this->failAsInstrumentDeclined($paymentRequest, 'PayPal declined the payment method. Choose another one.')
                 : $this->failWithReason($paymentRequest, 'PayPal did not authorize the order.');
 
             return;
