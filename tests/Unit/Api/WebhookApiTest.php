@@ -63,4 +63,16 @@ final class WebhookApiTest extends TestCase
 
         self::assertSame(['id' => 'WEBHOOK_ID'], $this->webhookApi->register($this->paymentMethod, 'https://shop.example.com/payment-methods/PAYPAL'));
     }
+
+    public function test_it_unregisters_a_webhook(): void
+    {
+        $this->client
+            ->expects(self::once())
+            ->method('delete')
+            ->with($this->paymentMethod, 'v1/notifications/webhooks/WEBHOOK_ID')
+            ->willReturn([])
+        ;
+
+        $this->webhookApi->unregister($this->paymentMethod, 'WEBHOOK_ID');
+    }
 }

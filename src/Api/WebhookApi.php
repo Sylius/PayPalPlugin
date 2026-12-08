@@ -30,4 +30,9 @@ final readonly class WebhookApi implements WebhookApiInterface
             'event_types' => WebhookEventTypes::handled()->toPayPal(),
         ]);
     }
+
+    public function unregister(PaymentMethodInterface $paymentMethod, string $webhookId): void
+    {
+        $this->client->delete($paymentMethod, sprintf('v1/notifications/webhooks/%s', $webhookId));
+    }
 }

@@ -54,6 +54,21 @@ final readonly class WebhookUrlProvider implements WebhookUrlProviderInterface
         return false;
     }
 
+    public function isOwnUrl(PaymentMethodInterface $paymentMethod, string $url): bool
+    {
+        $url = $this->withoutScheme($url);
+        $ownBaseUrls = '' !== $this->webhookBaseUrl ? [$this->webhookBaseUrl, null] : [null];
+        foreach ($ownBaseUrls as $baseUrl) {
+            if ($this->withoutScheme($this->notifyUrl($paymentMethod, $baseUrl)) === $url ||
+                $this->withoutScheme($this->legacyUrl($baseUrl)) === $url
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @return non-empty-list<string|null> the base URLs to try, null standing for the request context */
     private function baseUrls(PaymentMethodInterface $paymentMethod): array
     {
