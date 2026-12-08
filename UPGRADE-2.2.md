@@ -267,6 +267,20 @@
                            enabled: true
    ```
 
+1. **The PayPal payment method form no longer opens with a mode alert.** The mode is a "Sandbox mode" or
+   "Production mode" badge next to the PayPal account status. The `mode` hookable of
+   `sylius_admin.payment_method.update.content.form.sections` is now disabled; to bring the alert back, enable it
+   in your app:
+
+   ```yaml
+   sylius_twig_hooks:
+       hooks:
+           'sylius_admin.payment_method.update.content.form.sections':
+               mode:
+                   template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig'
+                   enabled: true
+   ```
+
 ## New features and configuration
 
 ### Payment methods
@@ -969,6 +983,10 @@ Everything below will be removed or required in 3.0:
 1. The `enable_paypal` action of the `sylius_admin_payment_method` grid, its `enable_paypal` action type and the
    `@SyliusPayPalPlugin/admin/payment_method/grid/action/enable_paypal.html.twig` template.
 1. The `sylius_is_paypal_enabled` Twig function and `PayPalExtension::isPayPalEnabled()`.
+1. The `mode` hookable of `sylius_admin.payment_method.update.content.form.sections`, its
+   `@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig` template and the
+   `sylius_paypal.mode_sandbox_description`, `sylius_paypal.mode_production_description` and
+   `sylius_paypal.mode_sandbox_go_live` translations.
 1. Refunding a PayPal payment through `Processor\PaymentRefundProcessorInterface`, as 3.0 refunds it through a
    refund Payment Request: on the `refund` transition of the payment, `EventListener\Workflow\RefundPaymentListener`
    with the `refund_paypal_order` winzou callback, `PayPalPaymentRefundProcessor` and `UiPayPalPaymentRefundProcessor`;
