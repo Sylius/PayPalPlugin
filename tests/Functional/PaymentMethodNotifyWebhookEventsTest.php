@@ -235,10 +235,9 @@ final class PaymentMethodNotifyWebhookEventsTest extends JsonApiTestCase
         self::assertNull($this->webhookEventStatus('WH-1'));
     }
 
-    public function test_it_completes_the_payment_of_a_completed_checkout_order(): void
+    public function test_it_ignores_a_completed_checkout_order_and_leaves_the_payment_alone(): void
     {
         $order = $this->processingOrder();
-        $this->payPalApi()->mockOrderDetailsWithCapture();
 
         $this->notify([
             'id' => 'WH-1',
@@ -248,7 +247,8 @@ final class PaymentMethodNotifyWebhookEventsTest extends JsonApiTestCase
         ]);
 
         self::assertSame(Response::HTTP_NO_CONTENT, $this->client->getResponse()->getStatusCode());
-        self::assertSame(PaymentInterface::STATE_COMPLETED, $this->reloadPayment($order)->getState());
+        self::assertSame(PayPalWebhookEventStatus::Ignored->value, $this->webhookEventStatus('WH-1'));
+        self::assertSame(PaymentInterface::STATE_PROCESSING, $this->reloadPayment($order)->getState());
     }
 
     public function test_it_stores_the_refund_paypal_confirmed_and_refunds_the_payment_without_calling_paypal(): void
