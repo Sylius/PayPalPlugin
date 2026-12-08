@@ -337,7 +337,7 @@ final class CapturePayPalOrderPaymentRequestHandlerTest extends TestCase
         );
 
         $this->paymentSettlementProcessor->expects(self::never())->method('settle');
-        $paymentRequest->expects(self::once())->method('setResponseData')->with(['reason' => 'PayPal declined the payment method. Choose another one.']);
+        $paymentRequest->expects(self::once())->method('setResponseData')->with(['reason' => 'PayPal declined the payment method. Choose another one.', 'instrument_declined' => true]);
 
         ($this->handler)(new CapturePayPalOrderPaymentRequest('PAYMENT_REQUEST_HASH'));
 

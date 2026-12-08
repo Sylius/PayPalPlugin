@@ -142,7 +142,7 @@ final class CaptureHttpResponseProviderTest extends TestCase
     {
         $this->router->method('generate')->with('sylius_shop_order_show', ['tokenValue' => 'TOKEN'])->willReturn('/en_US/order/TOKEN');
 
-        $response = $this->provider->getResponse($this->requestConfiguration, $this->paymentRequestIn(PaymentRequestInterface::STATE_FAILED, ['three_d_secure' => 'declined']));
+        $response = $this->provider->getResponse($this->requestConfiguration, $this->paymentRequestIn(PaymentRequestInterface::STATE_FAILED, ['three_d_secure' => 'declined'], 'failed'));
 
         self::assertSame('/en_US/order/TOKEN', $response->headers->get('Location'));
         self::assertSame(['sylius_paypal.three_d_secure_declined'], $this->session->getFlashBag()->peek('error'));
@@ -158,11 +158,30 @@ final class CaptureHttpResponseProviderTest extends TestCase
         self::assertSame(['sylius_paypal.something_went_wrong'], $this->session->getFlashBag()->peek('error'));
     }
 
-    public function test_it_leaves_telling_the_payer_of_a_declined_payment_to_the_after_pay_page(): void
+    /** @return iterable<string, array{array<string, mixed>, string}> */
+    public static function declinedPayments(): iterable
+    {
+        yield 'capture or authorization refused by PayPal' => [['reason' => 'PayPal reported the capture as DECLINED.'], 'failed'];
+        yield 'payment method declined by PayPal' => [['reason' => 'PayPal declined the payment method. Choose another one.', 'instrument_declined' => true], 'new'];
+    }
+
+    /** @param array<string, mixed> $responseData */
+    #[DataProvider('declinedPayments')]
+    public function test_it_tells_the_payer_of_a_declined_payment_to_pay_again(array $responseData, string $paymentState): void
     {
         $this->router->method('generate')->with('sylius_shop_order_show', ['tokenValue' => 'TOKEN'])->willReturn('/en_US/order/TOKEN');
 
-        $response = $this->provider->getResponse($this->requestConfiguration, $this->paymentRequestIn(PaymentRequestInterface::STATE_FAILED, ['reason' => 'PayPal reported the capture as DECLINED.'], 'failed'));
+        $response = $this->provider->getResponse($this->requestConfiguration, $this->paymentRequestIn(PaymentRequestInterface::STATE_FAILED, $responseData, $paymentState));
+
+        self::assertSame('/en_US/order/TOKEN', $response->headers->get('Location'));
+        self::assertSame(['sylius_paypal.payment_declined'], $this->session->getFlashBag()->peek('error'));
+    }
+
+    public function test_it_tells_the_payer_nothing_when_the_payment_of_a_failed_request_is_cancelled(): void
+    {
+        $this->router->method('generate')->with('sylius_shop_order_show', ['tokenValue' => 'TOKEN'])->willReturn('/en_US/order/TOKEN');
+
+        $response = $this->provider->getResponse($this->requestConfiguration, $this->paymentRequestIn(PaymentRequestInterface::STATE_FAILED, ['reason' => 'PayPal reported the capture as DECLINED.'], 'cancelled'));
 
         self::assertSame('/en_US/order/TOKEN', $response->headers->get('Location'));
         self::assertSame([], $this->session->getFlashBag()->peek('error'));

@@ -10,6 +10,7 @@ sylius_paypal:
     payment_cancellation_pending: 'Płatność nie została dokończona w banku. Gdy tylko PayPal to potwierdzi, będzie można ponownie opłacić zamówienie.'
     payment_cancelled: 'Płatność PayPal została anulowana'
     payment_capture_pending: 'PayPal przetwarza pobranie środków. Płatność zostanie oznaczona jako ukończona, gdy PayPal je potwierdzi.'
+    payment_declined: 'Płatność została odrzucona. Spróbuj ponownie lub wybierz inną metodę płatności.'
     payment_enabled: 'Płatność PayPal została właśnie włączona.'
     payment_not_captured: 'Środki z płatności nie zostały pobrane. %reason%'
     payment_not_enabled: 'Nie udało się włączyć płatności PayPal. Spróbuj ponownie później.'

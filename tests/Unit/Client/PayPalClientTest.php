@@ -370,12 +370,25 @@ final class PayPalClientTest extends TestCase
         self::assertSame([], $this->sendWithResponses([[204, '']], fn () => $this->payPalClient->patch($this->paymentMethod, 'v2/checkout/orders/123123', [])));
     }
 
-    public function test_it_sends_a_delete_request_and_answers_paypal_accepting_it_without_content_with_nothing(): void
+    public function test_it_deletes_a_resource_without_a_body(): void
     {
-        $this->requestFactory->expects(self::once())->method('createRequest')->with('DELETE', 'https://test-api.paypal.com/v3/vault/payment-tokens/VAULT_ID')->willReturnCallback((new Psr17Factory())->createRequest(...));
-        $this->client->method('sendRequest')->willReturn((new Psr17Factory())->createResponse(204));
+        $factory = new Psr17Factory();
+        $sentRequest = null;
+        $this->requestFactory->method('createRequest')->willReturnCallback($factory->createRequest(...));
+        $this->streamFactory->method('createStream')->willReturnCallback($factory->createStream(...));
+        $this->client->method('sendRequest')->willReturnCallback(
+            static function (RequestInterface $request) use (&$sentRequest, $factory): ResponseInterface {
+                $sentRequest = $request;
 
-        self::assertSame([], $this->payPalClient->delete($this->paymentMethod, 'v3/vault/payment-tokens/VAULT_ID'));
+                return $factory->createResponse(204);
+            },
+        );
+
+        self::assertSame([], $this->payPalClient->delete($this->paymentMethod, 'v1/notifications/webhooks/WEBHOOK_ID'));
+        self::assertInstanceOf(RequestInterface::class, $sentRequest);
+        self::assertSame('DELETE', $sentRequest->getMethod());
+        self::assertSame('https://test-api.paypal.com/v1/notifications/webhooks/WEBHOOK_ID', (string) $sentRequest->getUri());
+        self::assertSame('', (string) $sentRequest->getBody());
     }
 
     /** @param list<array{int, string}> $responses */

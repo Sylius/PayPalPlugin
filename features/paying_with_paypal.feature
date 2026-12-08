@@ -54,6 +54,21 @@ Feature: Paying with PayPal
         Then the card payment should be completed
 
     @ui
+    Scenario: Being told that PayPal declined the capture of a card payment
+        Given PayPal will decline the capture of my card payment
+        When I specify the billing address as "Ankh Morpork", "Frost Alley", "90210", "United States" for "Jon Snow"
+        And I complete the addressing step
+        And I select "Aardvark Stagecoach" shipping method
+        And I complete the shipping step
+        And I complete the payment step
+        And I confirm my order
+        And I go to the PayPal payment page of my order
+        And I start a card payment for my order
+        And I complete the card payment
+        Then the card payment should be declined, leaving the order payable
+        And I should be notified that my payment has been declined
+
+    @ui
     Scenario: A card payment PayPal declines during 3D Secure is not completed
         Given PayPal will decline the 3D Secure challenge for my card payment
         When I specify the billing address as "Ankh Morpork", "Frost Alley", "90210", "United States" for "Jon Snow"

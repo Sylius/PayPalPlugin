@@ -30,4 +30,6 @@ interface WebhookUrlProviderInterface
     public function provideCandidates(PaymentMethodInterface $paymentMethod): array;
 
     public function isNotifyUrl(PaymentMethodInterface $paymentMethod, string $url): bool;
+
+    public function isOwnUrl(PaymentMethodInterface $paymentMethod, string $url): bool;
 }

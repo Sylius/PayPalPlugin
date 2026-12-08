@@ -20,4 +20,7 @@ interface WebhookApiInterface
 {
     /** @throws PayPalApiException */
     public function register(PaymentMethodInterface $paymentMethod, string $webhookUrl): array;
+
+    /** @throws PayPalApiException */
+    public function unregister(PaymentMethodInterface $paymentMethod, string $webhookId): void;
 }
