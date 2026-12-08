@@ -380,9 +380,8 @@
 1. **The mode of a PayPal payment method is stored in its gateway config and set by the onboarding.**
 
    Each PayPal payment method keeps its mode under the `sandbox` key of its gateway config. The onboarding sets it,
-   and the payment method form shows it in the `mode` banner at the top of the form, which turns into a warning when
-   a sandbox payment method runs in the `prod` environment. A store that uses both modes has a PayPal payment method
-   for each, with its own credentials.
+   and the payment method form shows it as a "Sandbox mode" or "Production mode" badge next to the PayPal account
+   status. A store that uses both modes has a PayPal payment method for each, with its own credentials.
 
    The `Version20261104120000` (MySQL) and `Version20261104120001` (PostgreSQL) migrations store the mode of 2.x in
    every PayPal gateway config without the `sandbox` key: the `sylius_paypal.sandbox` configuration option, `true`
@@ -1709,6 +1708,7 @@
    | the `sylius_is_paypal_enabled` Twig function and `Sylius\PayPalPlugin\Twig\PayPalExtension::isPayPalEnabled()` | none |
    | the `enable_paypal` main action of the `sylius_admin_payment_method` grid, its `enable_paypal` action type and the `@SyliusPayPalPlugin/admin/payment_method/grid/action/enable_paypal.html.twig` template | the PayPal row of the admin payment method list |
    | the `orderID` key of the `CreatePayPalOrderFromCartAction` and `PreUpgradeCheckoutController::completePayPalOrderAction()` responses | `orderId` |
+   | the `mode` hookable of `sylius_admin.payment_method.update.content.form.sections`, its `@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig` template and the `sylius_paypal.mode_sandbox_description`, `sylius_paypal.mode_production_description` and `sylius_paypal.mode_sandbox_go_live` translations | the mode badge in `@SyliusPayPalPlugin/admin/payment_method/form/sections/paypal_account.html.twig` |
 
    `Sylius\PayPalPlugin\Repository\Query\PaypalPaymentQueryInterface::getForUpdateByOrderId()` and
    `getForCancellationByOrderId()` return `PaymentInterface` instead of `?PaymentInterface`; they throw
