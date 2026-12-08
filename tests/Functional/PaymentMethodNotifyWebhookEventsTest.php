@@ -424,7 +424,7 @@ final class PaymentMethodNotifyWebhookEventsTest extends JsonApiTestCase
         self::assertSame(PayPalWebhookEventStatus::Processed->value, $this->webhookEventStatus('WH-1'));
         $reloaded = $this->reloadPaymentRequest($paymentRequest);
         self::assertSame(PaymentRequestInterface::STATE_FAILED, $reloaded->getState());
-        self::assertSame(['reason' => 'PayPal declined the payment method. Choose another one.'], $reloaded->getResponseData());
+        self::assertSame(['reason' => 'PayPal declined the payment method. Choose another one.', 'instrument_declined' => true], $reloaded->getResponseData());
         self::assertNotSame(PaymentInterface::STATE_COMPLETED, $reloaded->getPayment()->getState());
     }
 

@@ -21,11 +21,20 @@ trait FailPaymentRequestTrait
 {
     public const RESPONSE_REASON = 'reason';
 
+    public const RESPONSE_INSTRUMENT_DECLINED = 'instrument_declined';
+
     private readonly StateMachineInterface $stateMachine;
 
     private function failWithReason(PaymentRequestInterface $paymentRequest, string $reason): void
     {
         $paymentRequest->setResponseData([self::RESPONSE_REASON => $reason]);
+
+        $this->stateMachine->apply($paymentRequest, PaymentRequestTransitions::GRAPH, PaymentRequestTransitions::TRANSITION_FAIL);
+    }
+
+    private function failAsInstrumentDeclined(PaymentRequestInterface $paymentRequest, string $reason): void
+    {
+        $paymentRequest->setResponseData([self::RESPONSE_REASON => $reason, self::RESPONSE_INSTRUMENT_DECLINED => true]);
 
         $this->stateMachine->apply($paymentRequest, PaymentRequestTransitions::GRAPH, PaymentRequestTransitions::TRANSITION_FAIL);
     }

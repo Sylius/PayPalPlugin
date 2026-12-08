@@ -72,7 +72,7 @@ final class CapturePayPalOrderPaymentRequestTest extends JsonApiTestCase
         $paymentRequest = $this->dispatchCapturePayPalOrderPaymentRequest(instrumentDeclined: true);
 
         self::assertSame(PaymentRequestInterface::STATE_FAILED, $paymentRequest->getState());
-        self::assertSame(['reason' => 'PayPal declined the payment method. Choose another one.'], $paymentRequest->getResponseData());
+        self::assertSame(['reason' => 'PayPal declined the payment method. Choose another one.', 'instrument_declined' => true], $paymentRequest->getResponseData());
         self::assertSame(PaymentInterface::STATE_NEW, $paymentRequest->getPayment()->getState());
     }
 
