@@ -18,7 +18,6 @@ final readonly class WebhookEventTypes
     /** @var list<string> */
     public const HANDLED = [
         'CHECKOUT.ORDER.APPROVED',
-        'CHECKOUT.ORDER.COMPLETED',
         'PAYMENT.CAPTURE.COMPLETED',
         'PAYMENT.CAPTURE.DENIED',
         'PAYMENT.CAPTURE.DECLINED',
