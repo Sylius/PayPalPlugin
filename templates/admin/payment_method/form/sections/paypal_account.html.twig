@@ -9,6 +9,11 @@
         <div class="card-header">
             <div class="card-title">{{ 'sylius_paypal.paypal_account'|trans }}</div>
             <div class="card-actions d-flex align-items-center gap-2">
+                {% if paypal_account_sandbox %}
+                    <span class="badge bg-orange-lt" {{ sylius_test_html_attribute('paypal-mode', 'sandbox') }}>{{ 'sylius_paypal.mode_sandbox_title'|trans }}</span>
+                {% else %}
+                    <span class="badge bg-green-lt" {{ sylius_test_html_attribute('paypal-mode', 'production') }}>{{ 'sylius_paypal.mode_production_title'|trans }}</span>
+                {% endif %}
                 {% if paypal_account_connected %}
                     <span class="badge bg-teal-lt" {{ sylius_test_html_attribute('paypal-account-status', 'connected') }}>{{ 'sylius_paypal.account_connected'|trans }}</span>
                 {% else %}

@@ -22,6 +22,7 @@ use Sylius\Behat\Service\NotificationCheckerInterface;
 use Sylius\PayPalPlugin\DependencyInjection\SyliusPayPalExtension;
 use Tests\Sylius\PayPalPlugin\Behat\Element\ConnectPayPalAccountElementInterface;
 use Tests\Sylius\PayPalPlugin\Behat\Element\PaymentMethodListElementInterface;
+use Tests\Sylius\PayPalPlugin\Behat\Element\PaymentMethodModeElementInterface;
 use Webmozart\Assert\Assert;
 
 final readonly class ManagingPaymentMethodsContext implements Context
@@ -31,6 +32,7 @@ final readonly class ManagingPaymentMethodsContext implements Context
         private CreatePageInterface $createPage,
         private PaymentMethodListElementInterface $paymentMethodListElement,
         private ConnectPayPalAccountElementInterface $connectPayPalAccountElement,
+        private PaymentMethodModeElementInterface $paymentMethodModeElement,
     ) {
     }
 
@@ -77,6 +79,13 @@ final readonly class ManagingPaymentMethodsContext implements Context
     public function thePaymentMethodShouldBeMarkedAsWorkingInMode(string $paymentMethodName, string $mode): void
     {
         Assert::same($this->paymentMethodListElement->getMode($paymentMethodName), $mode);
+    }
+
+    #[Then('/^it should be marked as working in (sandbox|production) mode$/')]
+    public function itShouldBeMarkedAsWorkingInMode(string $mode): void
+    {
+        Assert::same($this->paymentMethodModeElement->getMode(), $mode);
+        Assert::same($this->paymentMethodModeElement->getLabel(), sprintf('%s mode', ucfirst($mode)));
     }
 
     #[Then('I should not see PayPal suggested as a payment method')]

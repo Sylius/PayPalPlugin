@@ -23,6 +23,7 @@ use Tests\Sylius\PayPalPlugin\Behat\Context\Setup\PaymentPayPalContext;
 use Tests\Sylius\PayPalPlugin\Behat\Context\Ui\Shop\PayingWithPayPalContext;
 use Tests\Sylius\PayPalPlugin\Behat\Element\ConnectPayPalAccountElement;
 use Tests\Sylius\PayPalPlugin\Behat\Element\PaymentMethodListElement;
+use Tests\Sylius\PayPalPlugin\Behat\Element\PaymentMethodModeElement;
 use Tests\Sylius\PayPalPlugin\Behat\Mocker\PayPalApiMocker;
 use Tests\Sylius\PayPalPlugin\Behat\Mocker\PayPalHttpClientWithExpectations;
 use Tests\Sylius\PayPalPlugin\Behat\Page\Shop\Checkout\PayPalSelectPaymentPage;
@@ -66,6 +67,10 @@ return static function (ContainerConfigurator $container) {
         ->private()
         ->parent('sylius.behat.element');
 
+    $services->set(PaymentMethodModeElement::class)
+        ->private()
+        ->parent('sylius.behat.element');
+
     $services->set(ManagingOrdersContext::class)
         ->args([
             service('sylius_abstraction.state_machine'),
@@ -82,6 +87,7 @@ return static function (ContainerConfigurator $container) {
             service('sylius.behat.page.admin.payment_method.create'),
             service(PaymentMethodListElement::class),
             service(ConnectPayPalAccountElement::class),
+            service(PaymentMethodModeElement::class),
         ]);
 
     $services->set('sylius.behat.context.ui.admin.managing_payment_methods', \Sylius\Behat\Context\Ui\Admin\ManagingPaymentMethodsContext::class)

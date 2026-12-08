@@ -1,3 +1,30 @@
+# UPGRADE FROM `2.2.0` TO `2.2.1`
+
+## Behaviour changes
+
+1. **The PayPal payment method form no longer opens with a mode alert.** The mode is a "Sandbox mode" or
+   "Production mode" badge next to the PayPal account status. The `mode` hookable of
+   `sylius_admin.payment_method.update.content.form.sections` is now disabled; to bring the alert back, enable it
+   in your app:
+
+   ```yaml
+   sylius_twig_hooks:
+       hooks:
+           'sylius_admin.payment_method.update.content.form.sections':
+               mode:
+                   template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig'
+                   enabled: true
+   ```
+
+## Deprecations
+
+Everything below will be removed in 3.0:
+
+1. The `mode` hookable of `sylius_admin.payment_method.update.content.form.sections`, its
+   `@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig` template and the
+   `sylius_paypal.mode_sandbox_description`, `sylius_paypal.mode_production_description` and
+   `sylius_paypal.mode_sandbox_go_live` translations.
+
 # UPGRADE FROM `2.1` TO `2.2`
 
 ## Required actions
