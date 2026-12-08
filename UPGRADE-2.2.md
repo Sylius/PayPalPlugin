@@ -16,6 +16,64 @@
                    enabled: true
    ```
 
+1. **A new PayPal payment method starts with Pay Later and its messaging on.** A payment method created through
+   onboarding or the sandbox flow sets `pay_later_enabled` and `messaging_enabled` to `true`. Existing payment
+   methods keep their stored values.
+
+1. **A PayPal sandbox payment method is enabled without the permission check.** The **Enable** action skips the
+   facilitator permission check for a payment method created with the Sylius sandbox credentials, and a webhook
+   PayPal reports as already registered no longer stops it.
+
+1. **An enabled PayPal payment method can be switched off in its form.** The `enabled` field of the payment method
+   form is the core checkbox for an enabled PayPal payment method, and a disabled checkbox for a disabled one, which
+   is still enabled with **Enable** in the payment method list.
+
+1. **The PayPal buttons and the Pay Later message are not shown for a product that cannot be bought.** On the
+   product page, a product without enabled variants, or a simple product out of stock, shows no PayPal, Pay Later
+   or Venmo button and no Pay Later message.
+
+1. **Removing a PayPal payment method removes its cached PayPal access tokens.** The new
+   `sylius_paypal.listener.remove_paypal_credentials` Doctrine listener removes its `PayPalCredentials` on
+   `preRemove`.
+
+## Changes affecting customizations
+
+### Routes and HTTP responses
+
+1. `sylius_paypal_shop_cancel_payment` and `sylius_paypal_shop_cancel_checkout_payment` answer `204` when there is
+   no payment for the PayPal order, instead of `500`.
+
+1. `sylius_paypal_shop_create_paypal_order`, `sylius_paypal_shop_create_paypal_order_from_cart` and
+   `sylius_paypal_shop_create_paypal_order_from_payment_page` answer `400` when PayPal does not create the order
+   (an API error, a timeout or no order ID), instead of `500`. The last two also add the
+   `sylius_paypal.something_went_wrong` error flash.
+
+1. `sylius_paypal_shop_process_paypal_order` and `sylius_paypal_shop_complete_paypal_order_from_payment_page` add
+   the `sylius_paypal.something_went_wrong` error flash and return the order page (`sylius_shop_order_show`) as
+   `return_url` when the payment is not `completed`, instead of the thank-you page.
+
+### Templates and Twig hooks
+
+1. The new `sylius_paypal_amount(amount, currencyCode)` Twig function formats an amount in the decimals of its
+   currency. The Pay Later message templates pass their amount through it:
+   - `@SyliusPayPalPlugin/shop/cart/index/content/form/sections/general/paypal_messaging.html.twig`
+   - `@SyliusPayPalPlugin/shop/checkout/select_payment/content/form/select_payment/payment/choice/details/paypal_messaging.html.twig`
+   - `@SyliusPayPalPlugin/shop/product/show/content/info/summary/paypal_messaging.html.twig`
+
+1. `@SyliusPayPalPlugin/shop/product/show/content/info/summary/paypal_checkout.html.twig`, `paypal_messaging.html.twig`
+   and `paypal_venmo.html.twig` render nothing for a product that cannot be bought. The express checkout buttons on
+   the product page do not proceed when they find no add-to-cart form.
+
+1. The PayPal and Venmo buttons in `@SyliusPayPalPlugin/pay_from_payment_page.html.twig` and
+   `@SyliusPayPalPlugin/shop/checkout/select_payment/content/form/select_payment/payment/choice/details/paypal_venmo.html.twig`
+   take the full width instead of `250px`.
+
+### Constructors
+
+1. `Sylius\PayPalPlugin\Creator\PayPalSandboxPaymentMethodCreator` gained an optional
+   `?RepositoryInterface $localeRepository = null` last argument, so a new sandbox payment method is named in every
+   locale.
+
 ## Deprecations
 
 Everything below will be removed in 3.0:
@@ -304,8 +362,8 @@ Each method is controlled per payment method by a toggle in its gateway config. 
 | Key | Default | Where |
 |---|---|---|
 | `express_checkout_enabled` | `true` | PayPal, Pay Later and Venmo buttons on the product and cart pages and on the checkout payment step; when `false`, `sylius_paypal_shop_add_to_cart`, `sylius_paypal_shop_create_paypal_order_from_cart` and `sylius_paypal_shop_create_paypal_order_from_payment_page` return `400` |
-| `pay_later_enabled` | `false`, `true` for a new payment method | Pay Later button on the product, cart, checkout and payment pages |
-| `messaging_enabled` | `false`, `true` for a new payment method | `<paypal-message>` on the product, cart and checkout pages; needs `pay_later_enabled` too |
+| `pay_later_enabled` | `false` | Pay Later button on the product, cart, checkout and payment pages |
+| `messaging_enabled` | `false` | `<paypal-message>` on the product, cart and checkout pages; needs `pay_later_enabled` too |
 | `venmo_enabled` | `false` | `<venmo-button>` on the product, cart, checkout and payment pages |
 | `google_pay_enabled` | `false`, `true` for a new payment method | payment page |
 | `apple_pay_enabled` | `false`, `true` for a new payment method | payment page |
@@ -313,9 +371,8 @@ Each method is controlled per payment method by a toggle in its gateway config. 
 | `card_three_d_secure_always` | `false` | sends `SCA_ALWAYS` instead of `SCA_WHEN_REQUIRED` for card payments |
 
 The defaults apply to existing payment methods too, whose stored config does not carry these keys yet. A payment
-method created through onboarding or the sandbox flow starts with `pay_later_enabled`, `messaging_enabled`,
-`google_pay_enabled` and `apple_pay_enabled` set to `true`; Google Pay and Apple Pay still need the prerequisites
-below.
+method created through onboarding or the sandbox flow starts with `google_pay_enabled` and `apple_pay_enabled`
+set to `true`; both still need the prerequisites below.
 
 Prerequisites the plugin cannot handle for you:
 
