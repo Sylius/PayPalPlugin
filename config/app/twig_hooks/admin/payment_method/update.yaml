@@ -6,9 +6,6 @@ sylius_twig_hooks:
                 priority: -100
 
         'sylius_admin.payment_method.update.content.form.sections':
-            mode:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig'
-                priority: 600
             paypal_account:
                 template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/paypal_account.html.twig'
                 priority: 175

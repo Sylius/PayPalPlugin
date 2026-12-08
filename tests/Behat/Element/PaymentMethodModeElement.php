@@ -19,11 +19,11 @@ final class PaymentMethodModeElement extends Element implements PaymentMethodMod
 {
     public function getMode(): ?string
     {
-        return $this->getDocument()->find('css', '[data-test-paypal-mode]')?->getAttribute('data-test-paypal-mode');
+        return $this->getDocument()->find('css', '[data-test-paypal-account] [data-test-paypal-mode]')?->getAttribute('data-test-paypal-mode');
     }
 
     public function getLabel(): ?string
     {
-        return $this->getDocument()->find('css', '[data-test-paypal-mode]')?->getText();
+        return $this->getDocument()->find('css', '[data-test-paypal-account] [data-test-paypal-mode]')?->getText();
     }
 }
