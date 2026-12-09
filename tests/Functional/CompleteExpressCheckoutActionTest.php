@@ -167,22 +167,47 @@ final class CompleteExpressCheckoutActionTest extends JsonApiTestCase
         self::assertSame('15551234567', $customer->getPhoneNumber());
     }
 
-    public function test_it_returns_the_buyer_to_the_unplaced_checkout_when_the_total_grew_above_the_approved_amount(): void
+    public function test_it_raises_the_approved_amount_and_places_the_order_when_the_total_grew(): void
     {
         $order = $this->cart();
-        $originalPaymentId = $order->getLastPayment()?->getId();
 
         $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID', $this->orderDetails($order, approvedTotal: 1));
+        $this->payPalHttpClient()->addExpectation('PATCH', 'v2/checkout/orders/PAYPAL_ORDER_ID', [], 204);
+        $this->mockCapture($this->total($order));
 
         $orderId = $order->getId();
         $content = $this->completeExpressCheckout($orderId);
         $order = $this->refreshOrder($orderId);
 
-        self::assertSame($this->generateUrl('sylius_shop_checkout_complete'), $content['return_url']);
-        self::assertNotSame('completed', $order->getCheckoutState());
-        self::assertNotSame($originalPaymentId, $order->getLastPayment(PaymentInterface::STATE_CART)?->getId());
+        self::assertSame($this->payUrl($this->capturePaymentRequest($order)), $content['return_url']);
+        self::assertSame(OrderPaymentStates::STATE_PAID, $order->getPaymentState());
+    }
+
+    public function test_it_returns_the_buyer_to_the_select_payment_step_when_paypal_refuses_to_raise_the_approved_amount(): void
+    {
+        $order = $this->cart();
+        $originalPaymentId = $order->getLastPayment()?->getId();
+
+        $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID', $this->orderDetails($order, approvedTotal: 1));
+        $this->payPalHttpClient()->addExpectation('PATCH', 'v2/checkout/orders/PAYPAL_ORDER_ID', ['name' => 'UNPROCESSABLE_ENTITY', 'debug_id' => 'DEBUG_ID'], 422);
+
+        $orderId = $order->getId();
+        $content = $this->completeExpressCheckout($orderId);
+        $order = $this->refreshOrder($orderId);
+
+        self::assertSame($this->generateUrl('sylius_shop_checkout_select_payment'), $content['return_url']);
+        self::assertSame('payment_selected', $order->getCheckoutState());
+        self::assertNotNull($order->getShippingAddress());
+        $cartPayment = $order->getLastPayment(PaymentInterface::STATE_CART);
+        self::assertNotNull($cartPayment);
+        self::assertNotSame($originalPaymentId, $cartPayment->getId());
         self::assertSame([], $this->paymentRequests());
         self::assertSame(['sylius_paypal.order_total_changed'], $this->flashes()['error'] ?? []);
+
+        $this->client->request('GET', $content['return_url']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('form[name="sylius_shop_checkout_select_payment"]');
     }
 
     public function test_it_lowers_the_approved_amount_and_places_the_order_when_the_total_dropped(): void
@@ -226,7 +251,35 @@ final class CompleteExpressCheckoutActionTest extends JsonApiTestCase
         self::assertSame($payment->getAmount(), $payment->getDetails()['payment_amount'] ?? null);
     }
 
-    public function test_it_returns_the_buyer_to_the_unplaced_checkout_when_paypal_refuses_to_lower_the_approved_amount(): void
+    public function test_it_raises_the_approved_amount_and_authorizes_the_order_when_the_total_grew(): void
+    {
+        $order = $this->cart();
+        $this->authorizeWith($order);
+        $payment = $order->getLastPayment();
+        self::assertNotNull($payment);
+        $payment->setDetails(array_merge($payment->getDetails(), ['payment_amount' => 1]));
+        $this->getEntityManager()->flush();
+
+        $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID', $this->orderDetails($order, approvedTotal: 1, intent: 'AUTHORIZE'));
+        $this->payPalHttpClient()->addExpectation('PATCH', 'v2/checkout/orders/PAYPAL_ORDER_ID', [], 204);
+        $this->payPalApi()->mockOrderDetails('PAYPAL_ORDER_ID');
+        $this->payPalApi()->mockUpdateOrderAddress();
+        $this->payPalApi()->mockAuthorize();
+        $this->payPalApi()->mockOrderDetailsWithAuthorization();
+
+        $orderId = $order->getId();
+        $content = $this->completeExpressCheckout($orderId);
+        $order = $this->refreshOrder($orderId);
+        $payment = $order->getLastPayment();
+
+        self::assertSame($this->payUrl($this->paymentRequests()[0]), $content['return_url']);
+        self::assertSame(OrderPaymentStates::STATE_AUTHORIZED, $order->getPaymentState());
+        self::assertNotNull($payment);
+        self::assertSame(PaymentInterface::STATE_AUTHORIZED, $payment->getState());
+        self::assertSame($payment->getAmount(), $payment->getDetails()['payment_amount'] ?? null);
+    }
+
+    public function test_it_returns_the_buyer_to_the_select_payment_step_when_paypal_refuses_to_lower_the_approved_amount(): void
     {
         $order = $this->cart();
 
@@ -236,8 +289,8 @@ final class CompleteExpressCheckoutActionTest extends JsonApiTestCase
         $orderId = $order->getId();
         $content = $this->completeExpressCheckout($orderId);
 
-        self::assertSame($this->generateUrl('sylius_shop_checkout_complete'), $content['return_url']);
-        self::assertNotSame('completed', $this->refreshOrder($orderId)->getCheckoutState());
+        self::assertSame($this->generateUrl('sylius_shop_checkout_select_payment'), $content['return_url']);
+        self::assertSame('payment_selected', $this->refreshOrder($orderId)->getCheckoutState());
         self::assertSame([], $this->paymentRequests());
         self::assertSame(['sylius_paypal.order_total_changed'], $this->flashes()['error'] ?? []);
     }

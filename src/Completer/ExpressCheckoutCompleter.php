@@ -112,7 +112,7 @@ final readonly class ExpressCheckoutCompleter implements ExpressCheckoutComplete
         try {
             $this->paymentAmountVerifier->verify($payment, $payPalOrder);
         } catch (PaymentAmountMismatchException $exception) {
-            if (!$this->isLowerThanApproved($order, $payPalOrder) || !$this->lowerApprovedAmount($payment, $payPalOrderId)) {
+            if ($this->equalsApprovedAmount($order, $payPalOrder) || !$this->updateApprovedAmount($payment, $payPalOrderId)) {
                 $this->abandonPayment($order, $payment);
 
                 throw $exception;
@@ -147,12 +147,12 @@ final readonly class ExpressCheckoutCompleter implements ExpressCheckoutComplete
         }
     }
 
-    private function isLowerThanApproved(OrderInterface $order, PayPalOrderDetails $payPalOrder): bool
+    private function equalsApprovedAmount(OrderInterface $order, PayPalOrderDetails $payPalOrder): bool
     {
-        return AmountUtils::roundToCurrency($order->getTotal(), (string) $order->getCurrencyCode()) < $payPalOrder->amount();
+        return AmountUtils::roundToCurrency($order->getTotal(), (string) $order->getCurrencyCode()) === $payPalOrder->amount();
     }
 
-    private function lowerApprovedAmount(PaymentInterface $payment, string $payPalOrderId): bool
+    private function updateApprovedAmount(PaymentInterface $payment, string $payPalOrderId): bool
     {
         /** @var PaymentMethodInterface $paymentMethod */
         $paymentMethod = $payment->getMethod();

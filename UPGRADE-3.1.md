@@ -180,6 +180,18 @@
    `sylius_paypal.repository.query.paypal_payment` is passed where this interface is needed, so implement it if you
    replaced that service.
 
+1. #### The express checkout updates the approved PayPal order when the order total grew.
+
+   PayPal does not always ask the shop to recalculate shipping and taxes in the wallet. It does not for a US
+   merchant whose order vaults the PayPal wallet, so the buyer approves the total without the tax of their address.
+   `ExpressCheckoutCompleter` used to update the approved PayPal order only when the order total dropped, and
+   abandoned the payment when it grew. It now updates the PayPal order to the new total in both directions and
+   completes the order.
+
+   When PayPal refuses the update, the payment is still abandoned, and `sylius_paypal_shop_complete_express_checkout`
+   returns the buyer to `sylius_shop_checkout_select_payment` instead of `sylius_shop_checkout_complete`, with the
+   same `sylius_paypal.order_total_changed` flash.
+
 1. #### The following constructors have gained new optional arguments.
 
    ```diff

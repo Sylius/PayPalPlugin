@@ -71,7 +71,7 @@ final readonly class CompleteExpressCheckoutAction
             $flashBag = $request->getSession()->getBag('flashes');
             $flashBag->add('error', 'sylius_paypal.order_total_changed');
 
-            return $this->returnTo($this->checkoutUrl());
+            return $this->returnTo($this->selectPaymentUrl());
         }
 
         $request->getSession()->set('sylius_order_id', $order->getId());
@@ -98,6 +98,11 @@ final readonly class CompleteExpressCheckoutAction
     private function checkoutUrl(): string
     {
         return $this->router->generate('sylius_shop_checkout_complete', [], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
+
+    private function selectPaymentUrl(): string
+    {
+        return $this->router->generate('sylius_shop_checkout_select_payment', [], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     private function orderPayUrl(OrderInterface $order): string
