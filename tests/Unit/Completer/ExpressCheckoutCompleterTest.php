@@ -263,12 +263,39 @@ final class ExpressCheckoutCompleterTest extends TestCase
         ], $this->appliedCheckoutTransitions);
     }
 
-    public function test_it_abandons_the_payment_without_placing_the_order_when_the_order_total_grew(): void
+    public function test_it_raises_the_approved_amount_when_the_order_total_grew(): void
     {
         $this->givenAnAddressedOrderWithTotal(11000);
         $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
+        $this->paymentMethod->method('getGatewayConfig')->willReturn($this->gatewayConfig());
 
-        $this->updateOrderApi->expects(self::never())->method('update');
+        $this->payment->method('getAmount')->willReturn(11000);
+
+        $this->updateOrderApi->expects(self::once())->method('update')->with($this->paymentMethod, 'PAYPAL-ORDER', $this->payment, 'REFERENCE', 'MERCHANT');
+        $this->order->expects(self::never())->method('removePayment');
+        $storedDetails = [];
+        $this->payment->method('setDetails')->willReturnCallback(static function (array $details) use (&$storedDetails): void {
+            $storedDetails[] = $details;
+        });
+
+        $this->completer->complete($this->payment);
+
+        self::assertSame(11000, end($storedDetails)['payment_amount'] ?? null);
+
+        self::assertSame([
+            OrderCheckoutTransitions::TRANSITION_ADDRESS,
+            OrderCheckoutTransitions::TRANSITION_SELECT_PAYMENT,
+            OrderCheckoutTransitions::TRANSITION_COMPLETE,
+        ], $this->appliedCheckoutTransitions);
+    }
+
+    public function test_it_abandons_the_payment_without_placing_the_order_when_paypal_refuses_to_raise_the_approved_amount(): void
+    {
+        $this->givenAnAddressedOrderWithTotal(11000);
+        $this->paymentAmountVerifier->method('verify')->willThrowException(new PaymentAmountMismatchException());
+        $this->paymentMethod->method('getGatewayConfig')->willReturn($this->gatewayConfig());
+        $this->updateOrderApi->method('update')->willThrowException(new PayPalApiRequestException('PATCH', 'v2/checkout/orders/PAYPAL-ORDER', 422));
+
         $this->order->expects(self::once())->method('removePayment')->with($this->payment);
         $this->orderProcessor->expects(self::once())->method('process')->with($this->order);
 
@@ -301,7 +328,7 @@ final class ExpressCheckoutCompleterTest extends TestCase
         $this->completer->complete($this->payment);
     }
 
-    public function test_it_does_not_lower_the_approved_amount_to_the_same_whole_units_of_a_currency_without_decimals(): void
+    public function test_it_does_not_update_the_approved_amount_to_the_same_whole_units_of_a_currency_without_decimals(): void
     {
         $this->givenAnAddressedOrderWithTotal(9960);
         $this->order->method('getCurrencyCode')->willReturn('JPY');
