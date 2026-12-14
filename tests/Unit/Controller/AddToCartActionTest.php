@@ -83,7 +83,7 @@ final class AddToCartActionTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($this->cart, $this->payPalPaymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
         $this->expectNothingSaved();
 
@@ -113,7 +113,7 @@ final class AddToCartActionTest extends TestCase
     public function test_it_adds_the_product_to_a_cart_that_needs_vaulting_for_the_paypal_wallet(): void
     {
         $this->vaultRequestProvider = $this->createStub(PayPalVaultRequestProviderInterface::class);
-        $this->vaultRequestProvider->method('provide')->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)));
+        $this->vaultRequestProvider->method('provide')->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()));
         $this->cartManager->expects(self::once())->method('flush');
 
         $response = $this->action()($this->request('paypal', new Session(new MockArraySessionStorage())));

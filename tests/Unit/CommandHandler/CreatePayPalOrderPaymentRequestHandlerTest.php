@@ -270,7 +270,7 @@ final class CreatePayPalOrderPaymentRequestHandlerTest extends TestCase
 
         $vaultRequestProvider = $this->createMock(PayPalVaultRequestProviderInterface::class);
         $vaultRequestProvider->expects(self::once())->method('provide')->willReturn($vaultingRequirementMet
-            ? PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID))
+            ? PayPalVaultRequirement::met(new PayPalVaultRequest())
             : PayPalVaultRequirement::unmet());
 
         return new CreatePayPalOrderPaymentRequestHandler(

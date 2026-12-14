@@ -65,7 +65,7 @@ final class PayPalPaymentSourceProviderTest extends TestCase
     {
         $vaultRequestProvider = $this->createMock(PayPalVaultRequestProviderInterface::class);
         $vaultRequestProvider->expects(self::once())->method('provide')->with($this->order, null)->willReturn(
-            PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, 'Monthly subscription')),
+            PayPalVaultRequirement::met(new PayPalVaultRequest('Monthly subscription')),
         );
 
         self::assertSame(
@@ -75,7 +75,6 @@ final class PayPalPaymentSourceProviderTest extends TestCase
                     'store_in_vault' => 'ON_SUCCESS',
                     'usage_type' => 'MERCHANT',
                     'customer_type' => 'CONSUMER',
-                    'usage_pattern' => 'SUBSCRIPTION_PREPAID',
                     'permit_multiple_payment_tokens' => false,
                     'description' => 'Monthly subscription',
                 ]],
@@ -240,7 +239,7 @@ final class PayPalPaymentSourceProviderTest extends TestCase
     {
         $vaultRequestProvider = $this->createMock(PayPalVaultRequestProviderInterface::class);
         $vaultRequestProvider->expects(self::once())->method('provide')->with($this->order, null)->willReturn(
-            PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, 'Monthly subscription')),
+            PayPalVaultRequirement::met(new PayPalVaultRequest('Monthly subscription')),
         );
 
         self::assertSame(

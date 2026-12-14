@@ -194,7 +194,7 @@ final class PayPalButtonsControllerTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($order, $paymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
 
         $capturedContext = null;
@@ -224,7 +224,7 @@ final class PayPalButtonsControllerTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($order, $paymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
         $this->controller = $this->controller($vaultRequestProvider);
 

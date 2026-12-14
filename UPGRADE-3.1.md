@@ -10,16 +10,19 @@
    ```php
    use Sylius\PayPalPlugin\Model\PayPalVaultRequest;
 
-   return new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, 'Monthly coffee subscription');
+   return new PayPalVaultRequest('Monthly coffee subscription');
    ```
 
    The PayPal order of such an order asks PayPal to store the payment source on success:
 
-   - the PayPal wallet in `payment_source.paypal.attributes.vault`, with the usage pattern and the description
-     (cut to 128 characters);
-   - a card in `payment_source.card.attributes.vault` (`store_in_vault: ON_SUCCESS` only, without the usage pattern
-     and the description), next to `payment_source.card.stored_credential` (`CUSTOMER`, `RECURRING`, `FIRST`).
-     The card verification (`SCA_WHEN_REQUIRED`, or `SCA_ALWAYS` with `card_three_d_secure_always`) is unchanged.
+   - the PayPal wallet in `payment_source.paypal.attributes.vault`, with the description (cut to 128 characters);
+   - a card in `payment_source.card.attributes.vault` (`store_in_vault: ON_SUCCESS` only, without the description),
+     next to `payment_source.card.stored_credential` (`CUSTOMER`, `RECURRING`, `FIRST`). The card verification
+     (`SCA_WHEN_REQUIRED`, or `SCA_ALWAYS` with `card_three_d_secure_always`) is unchanged.
+
+   No `usage_pattern` is sent. With it PayPal opens its subscription window, which neither calls the shipping callback
+   of the cart and product page buttons nor lets the buyer pick a shipping method, so the buyer would approve a total
+   without the taxes of their address.
 
    A vault is requested only when the merchant's PayPal account can vault: the gateway config has
    `vaulting_enabled: true`, or else a capability check with PayPal says so (see "The vaulting capability of the

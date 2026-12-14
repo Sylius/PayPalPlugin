@@ -381,7 +381,7 @@ final class PaymentSdkConfigurationProviderTest extends TestCase
         $eligibleRedirectPaymentSourcesProvider->expects(self::never())->method('provide');
 
         $vaultRequestProvider = $this->createStub(PayPalVaultRequestProviderInterface::class);
-        $vaultRequestProvider->method('provide')->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)));
+        $vaultRequestProvider->method('provide')->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()));
 
         $this->webSdkConfigurationProvider
             ->expects(self::once())

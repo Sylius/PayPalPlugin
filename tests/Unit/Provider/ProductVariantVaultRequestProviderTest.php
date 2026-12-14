@@ -63,7 +63,7 @@ final class ProductVariantVaultRequestProviderTest extends TestCase
         $variant = $this->createStub(ProductVariantInterface::class);
         $channel = $this->createStub(ChannelInterface::class);
         $paymentMethod = $this->createStub(PaymentMethodInterface::class);
-        $requirement = PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID));
+        $requirement = PayPalVaultRequirement::met(new PayPalVaultRequest());
 
         $this->orderItemQuantityModifier
             ->expects(self::once())

@@ -25,38 +25,30 @@ final class PayPalVaultRequestTest extends TestCase
                 'store_in_vault' => 'ON_SUCCESS',
                 'usage_type' => 'MERCHANT',
                 'customer_type' => 'CONSUMER',
-                'usage_pattern' => 'SUBSCRIPTION_PREPAID',
                 'permit_multiple_payment_tokens' => false,
                 'description' => 'Monthly coffee subscription',
             ],
-            (new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, 'Monthly coffee subscription'))->toArray(),
+            (new PayPalVaultRequest('Monthly coffee subscription'))->toArray(),
         );
     }
 
     public function test_it_sends_no_description_when_none_is_given(): void
     {
-        self::assertArrayNotHasKey('description', (new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID))->toArray());
+        self::assertArrayNotHasKey('description', (new PayPalVaultRequest())->toArray());
     }
 
     public function test_it_cuts_the_description_to_the_length_paypal_takes(): void
     {
-        $vaultRequest = new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, str_repeat('ą', 200));
+        $vaultRequest = new PayPalVaultRequest(str_repeat('ą', 200));
 
         self::assertSame(128, mb_strlen((string) $vaultRequest->toArray()['description']));
-    }
-
-    public function test_it_refuses_an_empty_usage_pattern(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-
-        new PayPalVaultRequest('');
     }
 
     public function test_it_asks_paypal_to_save_a_card_once_the_payment_succeeds(): void
     {
         self::assertSame(
             ['store_in_vault' => 'ON_SUCCESS'],
-            (new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID, 'Monthly subscription'))->toCardArray(),
+            (new PayPalVaultRequest('Monthly subscription'))->toCardArray(),
         );
     }
 }
