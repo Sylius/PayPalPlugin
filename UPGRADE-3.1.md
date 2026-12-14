@@ -82,7 +82,7 @@
    is rendered only when the card fields are (`cardEnabled`).
 
    Add the `sylius_paypal.vaulting_not_available` and `sylius_paypal.paypal_wallet_required` flash translations to your
-   own locales (`en`, `fr`, `nl` and `pl` are included).
+   own locales (`de`, `en`, `es`, `fr`, `nl` and `pl` are included).
 
 1. #### A vaulted PayPal wallet or card is charged through a `charge_vaulted` Payment Request.
 

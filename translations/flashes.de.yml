@@ -18,6 +18,7 @@ sylius_paypal:
     payment_pending: 'Ihre Zahlung ist unterwegs. Wir bestätigen Ihre Bestellung, sobald Ihre Bank das Geld überwiesen hat.'
     payment_refund_pending: 'PayPal verarbeitet die Erstattung. Die Zahlung wird als erstattet markiert, sobald PayPal sie bestätigt.'
     payment_source_not_available: 'Die gewählte Zahlungsmethode ist nicht verfügbar. Bitte wählen Sie eine andere.'
+    paypal_wallet_required: 'Venmo und Pay Later sind für diese Bestellung nicht verfügbar. Bitte verwenden Sie den PayPal-Button.'
     permissions:
         update:
             another_account: 'Sie haben ein anderes PayPal-Konto verbunden. Melden Sie sich mit dem Konto dieser Zahlungsmethode bei PayPal an, um ihre Berechtigungen zu aktualisieren.'
@@ -34,4 +35,5 @@ sylius_paypal:
     something_went_wrong: 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.'
     three_d_secure_declined: 'Ihre Karte konnte nicht authentifiziert werden. Bitte verwenden Sie eine andere Zahlungsmethode.'
     three_d_secure_retry: 'Die Kartenauthentifizierung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.'
+    vaulting_not_available: 'PayPal kann für diese Bestellung noch nicht verwendet werden. Bitte wählen Sie eine andere Zahlungsmethode.'
     webhook_url_not_valid: 'PayPal konnte die angegebene Webhook-URL nicht verifizieren. Stellen Sie sicher, dass sie HTTPS nutzt, und versuchen Sie es erneut.'
