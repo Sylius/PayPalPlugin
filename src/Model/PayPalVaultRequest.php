@@ -53,7 +53,6 @@ final readonly class PayPalVaultRequest
             'store_in_vault' => self::STORE_IN_VAULT_ON_SUCCESS,
             'usage_type' => 'MERCHANT',
             'customer_type' => 'CONSUMER',
-            'usage_pattern' => $this->usagePattern,
             'permit_multiple_payment_tokens' => false,
             'description' => null !== $this->description ? mb_substr($this->description, 0, self::DESCRIPTION_MAX_LENGTH) : null,
         ], static fn (mixed $value): bool => null !== $value);

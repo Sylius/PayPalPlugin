@@ -25,7 +25,6 @@ final class PayPalVaultRequestTest extends TestCase
                 'store_in_vault' => 'ON_SUCCESS',
                 'usage_type' => 'MERCHANT',
                 'customer_type' => 'CONSUMER',
-                'usage_pattern' => 'SUBSCRIPTION_PREPAID',
                 'permit_multiple_payment_tokens' => false,
                 'description' => 'Monthly coffee subscription',
             ],

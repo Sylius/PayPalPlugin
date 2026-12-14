@@ -15,8 +15,10 @@
 
    The PayPal order of such an order asks PayPal to store the payment source on success:
 
-   - the PayPal wallet in `payment_source.paypal.attributes.vault`, with the usage pattern and the description
-     (cut to 128 characters);
+   - the PayPal wallet in `payment_source.paypal.attributes.vault`, with the description (cut to 128 characters).
+     The usage pattern is not sent: with it PayPal opens its subscription window, which neither calls the shipping
+     callback of the cart and product page buttons nor lets the buyer pick a shipping method, so the buyer approves
+     a total without the taxes of their address;
    - a card in `payment_source.card.attributes.vault` (`store_in_vault: ON_SUCCESS` only, without the usage pattern
      and the description), next to `payment_source.card.stored_credential` (`CUSTOMER`, `RECURRING`, `FIRST`).
      The card verification (`SCA_WHEN_REQUIRED`, or `SCA_ALWAYS` with `card_three_d_secure_always`) is unchanged.
