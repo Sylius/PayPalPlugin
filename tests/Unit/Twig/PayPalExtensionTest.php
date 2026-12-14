@@ -128,7 +128,7 @@ final class PayPalExtensionTest extends TestCase
         $paymentMethod = $this->payPalMethod(['pay_later_enabled' => true, 'messaging_enabled' => true]);
         $order = $this->createStub(OrderInterface::class);
         $this->vaultRequestProvider->expects(self::once())->method('provide')->with($order, $paymentMethod)->willReturn(
-            PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)),
+            PayPalVaultRequirement::met(new PayPalVaultRequest()),
         );
 
         self::assertFalse($this->extension->isMessagingEnabled($paymentMethod, $order));
@@ -163,7 +163,7 @@ final class PayPalExtensionTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($variant, $channel, $paymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
 
         self::assertFalse($this->extension->isMessagingEnabled($paymentMethod, null, $variant));

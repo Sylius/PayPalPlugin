@@ -29,7 +29,7 @@ final class PayPalVaultRequirementTest extends TestCase
 
     public function test_it_is_met_with_the_vault_request_paypal_can_vault_for(): void
     {
-        $vaultRequest = new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID);
+        $vaultRequest = new PayPalVaultRequest();
         $requirement = PayPalVaultRequirement::met($vaultRequest);
 
         self::assertTrue($requirement->isMet());

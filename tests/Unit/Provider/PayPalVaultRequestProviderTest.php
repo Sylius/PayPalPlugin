@@ -30,7 +30,7 @@ final class PayPalVaultRequestProviderTest extends TestCase
     public function test_it_provides_a_met_requirement_with_the_vault_request_the_resolver_gives_for_a_merchant_that_can_vault(): void
     {
         $order = $this->createStub(OrderInterface::class);
-        $vaultRequest = new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID);
+        $vaultRequest = new PayPalVaultRequest();
 
         $resolver = $this->createMock(VaultRequestResolverInterface::class);
         $resolver->expects(self::once())->method('resolve')->with($order)->willReturn($vaultRequest);
@@ -65,7 +65,7 @@ final class PayPalVaultRequestProviderTest extends TestCase
 
     public function test_it_provides_a_met_requirement_once_paypal_activates_vaulting_for_the_merchant(): void
     {
-        $vaultRequest = new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID);
+        $vaultRequest = new PayPalVaultRequest();
         $resolver = $this->createStub(VaultRequestResolverInterface::class);
         $resolver->method('resolve')->willReturn($vaultRequest);
 
@@ -127,7 +127,7 @@ final class PayPalVaultRequestProviderTest extends TestCase
     private function vaultingResolver(): VaultRequestResolverInterface
     {
         $resolver = $this->createStub(VaultRequestResolverInterface::class);
-        $resolver->method('resolve')->willReturn(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID));
+        $resolver->method('resolve')->willReturn(new PayPalVaultRequest());
 
         return $resolver;
     }

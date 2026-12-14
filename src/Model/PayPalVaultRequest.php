@@ -13,12 +13,8 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Model;
 
-use Webmozart\Assert\Assert;
-
 final readonly class PayPalVaultRequest
 {
-    public const USAGE_PATTERN_SUBSCRIPTION_PREPAID = 'SUBSCRIPTION_PREPAID';
-
     public const CARD_STORED_CREDENTIAL = [
         'payment_initiator' => 'CUSTOMER',
         'payment_type' => 'RECURRING',
@@ -29,16 +25,8 @@ final readonly class PayPalVaultRequest
 
     private const DESCRIPTION_MAX_LENGTH = 128;
 
-    public function __construct(
-        private string $usagePattern,
-        private ?string $description = null,
-    ) {
-        Assert::notEmpty($usagePattern);
-    }
-
-    public function usagePattern(): string
+    public function __construct(private ?string $description = null)
     {
-        return $this->usagePattern;
     }
 
     public function description(): ?string

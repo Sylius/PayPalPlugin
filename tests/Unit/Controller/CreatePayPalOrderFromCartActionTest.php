@@ -56,7 +56,7 @@ final class CreatePayPalOrderFromCartActionTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($order, $payPalPaymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
 
         $capturePaymentResolver = $this->createMock(CapturePaymentResolverInterface::class);
@@ -102,7 +102,7 @@ final class CreatePayPalOrderFromCartActionTest extends TestCase
             ->expects(self::once())
             ->method('provide')
             ->with($order, $payPalPaymentMethod)
-            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest(PayPalVaultRequest::USAGE_PATTERN_SUBSCRIPTION_PREPAID)))
+            ->willReturn(PayPalVaultRequirement::met(new PayPalVaultRequest()))
         ;
 
         $capturePaymentResolver = $this->createMock(CapturePaymentResolverInterface::class);
