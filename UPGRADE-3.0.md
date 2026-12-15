@@ -1755,10 +1755,19 @@
 
 Everything below will be removed in 4.0:
 
-1. The `sylius_paypal_shop_pre_upgrade_*` routes, and the 2.x route names kept as their aliases. See "The 2.x shop
-   URLs of the PayPal checkout lead to the 3.0 checkout".
+1. The `sylius_paypal_shop_pre_upgrade_*` routes, and the 2.x route names kept as their aliases, with the internal
+   `Sylius\PayPalPlugin\Controller\PreUpgradeCheckoutController` (`sylius_paypal.controller.pre_upgrade_checkout`),
+   `Sylius\PayPalPlugin\Checker\PreUpgradePayPalOrderChecker` and its interface
+   (`sylius_paypal.checker.pre_upgrade_paypal_order`) and
+   `Sylius\PayPalPlugin\Processor\PreUpgradePayPalOrderSettlementProcessor`
+   (`sylius_paypal.processor.pre_upgrade_paypal_order_settlement`) that serve them. See "The 2.x shop URLs of the
+   PayPal checkout lead to the 3.0 checkout".
 1. The `sylius_paypal.sandbox` configuration option and the `SYLIUS_PAYPAL_SANDBOX_ENABLED` environment variable,
-   read only by the upgrade migrations. See "The mode of a PayPal payment method is stored in its gateway config and
-   set by the onboarding".
+   read only by the upgrade migrations, with the internal
+   `Sylius\PayPalPlugin\Doctrine\Migrations\SandboxModeAwareMigrationInterface`,
+   `Sylius\PayPalPlugin\Doctrine\Migrations\SandboxModeAwareMigrationFactory`
+   (`sylius_paypal.doctrine.migrations.sandbox_mode_aware_factory`) and
+   `Sylius\PayPalPlugin\DependencyInjection\Compiler\SandboxModeAwareMigrationFactoryPass` that pass them to the
+   migrations. See "The mode of a PayPal payment method is stored in its gateway config and set by the onboarding".
 1. `WebhookUrlProviderInterface::LEGACY_PATH`. See "PayPal webhooks are registered on the `/payment-methods/{code}`
    endpoint of their payment method".
