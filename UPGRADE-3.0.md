@@ -1619,6 +1619,19 @@
    clients. A headless client whose buyer closes the wallet calls nothing: the payment stays `new`, and the next
    `capture` Payment Request creates another PayPal order.
 
+### Templates
+
+1. **The templates of the PayPal gateway configuration fields have moved to `form/sections`.**
+
+   They now sit next to the other templates of the payment method form, as in Sylius Admin. Move your overrides:
+
+   | 2.2 | 3.0 |
+   |---|---|
+   | `@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/client_id.html.twig` | `@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/client_id.html.twig` |
+   | `@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/client_secret.html.twig` | `@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/client_secret.html.twig` |
+
+   The templates of the fields added in 3.0 are in the same directory.
+
 ## Removals
 
 1. **The SFTP payouts report download has been removed.**

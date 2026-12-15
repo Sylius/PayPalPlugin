@@ -23,22 +23,22 @@ sylius_twig_hooks:
 
         'sylius_admin.payment_method.update.content.form.sections.paypal_account':
             webhook_state:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/webhook_state.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/webhook_state.html.twig'
                 priority: 500
             permissions_state:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/permissions_state.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/permissions_state.html.twig'
                 priority: 400
             merchant_id:
                 template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/paypal_account/merchant_id.html.twig'
                 priority: 300
             client_id:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/client_id.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/client_id.html.twig'
                 priority: 200
             client_secret:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/client_secret.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/client_secret.html.twig'
                 priority: 100
             webhook_url:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/webhook_url.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/webhook_url.html.twig'
                 priority: 0
 
         'sylius_admin.payment_method.update.content.form.sections.paypal_payment_methods':
@@ -193,4 +193,4 @@ sylius_twig_hooks:
 
         'sylius_admin.payment_method.update.content.form.sections.gateway_configuration.sylius_paypal.configuration.payments':
             capture_strategy:
-                template: '@SyliusPayPalPlugin/admin/payment_method/form/section/gateway_configuration/capture_strategy.html.twig'
+                template: '@SyliusPayPalPlugin/admin/payment_method/form/sections/gateway_configuration/capture_strategy.html.twig'
