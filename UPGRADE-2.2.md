@@ -190,7 +190,7 @@ Everything below will be removed in 3.0:
 
 1. **Review your template and hookable overrides.**
 
-   The templates and hookables listed in [Templates and Twig hooks](#templates-and-twig-hooks) were rewritten
+   The templates and hookables listed in [Templates and Twig hooks](#templates-and-twig-hooks-1) were rewritten
    for Web SDK v6. An override of one of them renders v5 markup with no SDK behind it, or is no longer rendered
    at all.
    The admin payment method form's PayPal hookables moved to new hooks with new priorities, so an override of
@@ -472,7 +472,7 @@ unchanged.
    ```
 
    For an order paid with PayPal the carrier rules above apply. A violation answers `422` and the shipment
-   stays `ready`. See [Routes and HTTP responses](#routes-and-http-responses) for the fields the operation
+   stays `ready`. See [Routes and HTTP responses](#routes-and-http-responses-1) for the fields the operation
    rejects.
 
 ### Other configuration
@@ -867,7 +867,7 @@ unchanged.
 
 Unless stated otherwise, each new argument is appended, optional and nullable. Not passing it triggers a
 deprecation, and it will be required in 3.0. The arguments marked as deprecated, and those of the classes listed
-under [Deprecations](#deprecations), trigger nothing, as 3.0 removes them. If you instantiate, decorate or redefine
+under [Deprecations](#deprecations-1), trigger nothing, as 3.0 removes them. If you instantiate, decorate or redefine
 one of these services with an explicit argument list, add the new arguments.
 
 The "Without it" column says what happens when a new argument is missing:
@@ -1040,7 +1040,7 @@ Everything below will be removed or required in 3.0:
    method list shows only the payment method name.
 1. The routes `sylius_paypal_shop_cancel_last_payment` and `sylius_paypal_shop_update_paypal_order`.
 1. The old JSON keys `orderID` and `order_id` of the create and capture endpoints.
-1. Not passing a constructor argument added in 2.2 to a class that 3.0 keeps (see [Constructors](#constructors)).
+1. Not passing a constructor argument added in 2.2 to a class that 3.0 keeps (see [Constructors](#constructors-1)).
 1. Passing the five unused arguments of `PayWithPayPalFormAction`, and every argument of
    `CompletePaidPaymentsCommand`: the four unused ones, `$paymentRepository` and `$paymentSettlementProcessor`.
 1. Not passing a `$paymentSource` to `PayPalOrder`, and its `$order` argument.
