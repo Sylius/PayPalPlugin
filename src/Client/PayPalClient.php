@@ -30,6 +30,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class PayPalClient implements PayPalClientInterface
 {
+    /**
+     * @deprecated the $payPalConfigurationProvider, $channelContext, $baseUrl and $requestTrialsLimit arguments are
+     *             deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private readonly ClientInterface $client,
         private readonly LoggerInterface $logger,

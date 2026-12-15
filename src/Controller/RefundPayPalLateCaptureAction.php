@@ -29,7 +29,12 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final readonly class RefundPayPalLateCaptureAction
 {
-    /** @param PaymentRepositoryInterface<PaymentInterface> $paymentRepository */
+    /**
+     * @param PaymentRepositoryInterface<PaymentInterface> $paymentRepository
+     *
+     * @deprecated the $lateCaptureRefundProcessor argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be
+     *             removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private PaymentRepositoryInterface $paymentRepository,
         private PaymentRefundProcessorInterface $lateCaptureRefundProcessor,

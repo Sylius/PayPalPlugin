@@ -35,6 +35,10 @@ final readonly class ShipmentTrackingProcessor implements ShipmentTrackingProces
 {
     private const ELIGIBLE_ORDER_STATUSES = ['COMPLETED', 'PARTIALLY_REFUNDED', 'PENDING'];
 
+    /**
+     * @deprecated the $authorizeClientApi argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private ShipmentTrackingRepositoryInterface $shipmentTrackingRepository,
         private OrderPayPalPaymentProviderInterface $orderPayPalPaymentProvider,

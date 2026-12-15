@@ -38,6 +38,10 @@ use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 
 final readonly class CreatePayPalOrderFromCartAction
 {
+    /**
+     * @deprecated the $fundingSourcesConfigurationProvider and $expressCheckoutChecker arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private ObjectManager $paymentManager,
         private OrderProviderInterface $orderProvider,
@@ -53,7 +57,7 @@ final readonly class CreatePayPalOrderFromCartAction
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '1.6',
-                'Not passing an $orderPaymentsRemover to %s constructor is deprecated and will be prohibited in 3.0',
+                'Not passing an $orderPaymentsRemover to %s constructor is deprecated and will be required in 3.0',
                 self::class,
             );
         }
@@ -61,7 +65,7 @@ final readonly class CreatePayPalOrderFromCartAction
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '1.6',
-                'Not passing an $orderProcessor to %s constructor is deprecated and will be prohibited in 3.0',
+                'Not passing an $orderProcessor to %s constructor is deprecated and will be required in 3.0',
                 self::class,
             );
         }
@@ -69,7 +73,7 @@ final readonly class CreatePayPalOrderFromCartAction
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '1.7',
-                'Not passing a $payPalMethodsResolver to %s constructor is deprecated and will be prohibited in 3.0',
+                'Not passing a $payPalMethodsResolver to %s constructor is deprecated and will be required in 3.0',
                 self::class,
             );
         }

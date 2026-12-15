@@ -26,6 +26,10 @@ use Sylius\PayPalPlugin\Registrar\SellerWebhookRegistrarInterface;
 
 final readonly class PayPalPaymentMethodEnabler implements PaymentMethodEnablerInterface
 {
+    /**
+     * @deprecated the $client, $baseUrl and $requestFactory arguments are deprecated since Sylius/PayPalPlugin 2.2.1
+     *             and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private ClientInterface $client,
         private string $baseUrl,

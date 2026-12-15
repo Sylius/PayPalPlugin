@@ -63,7 +63,7 @@ class PayPalOrder
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '2.2',
-                'Not passing a $paymentSource to "%s" constructor is deprecated and will be prohibited in 3.0.',
+                'Not passing a $paymentSource to "%s" constructor is deprecated and will be required in 3.0.',
                 self::class,
             );
         }

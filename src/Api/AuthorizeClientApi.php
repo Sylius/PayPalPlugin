@@ -17,6 +17,10 @@ use Sylius\PayPalPlugin\Client\PayPalClientInterface;
 
 final readonly class AuthorizeClientApi implements AuthorizeClientApiInterface
 {
+    /**
+     * @deprecated the $payPalClient argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(private PayPalClientInterface $payPalClient)
     {
     }

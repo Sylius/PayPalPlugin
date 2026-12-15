@@ -42,6 +42,10 @@ use Symfony\Component\Routing\RouterInterface;
 
 final readonly class AddToCartAction
 {
+    /**
+     * @deprecated the $fundingSourcesConfigurationProvider and $expressCheckoutChecker arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private AddToCartCommandFactoryInterface $addToCartCommandFactory,
         private CartContextInterface $cartContext,

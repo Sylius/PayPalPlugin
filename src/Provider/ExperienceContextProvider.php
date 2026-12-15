@@ -20,6 +20,14 @@ final readonly class ExperienceContextProvider implements ExperienceContextProvi
 {
     public function __construct(private ?CurrentPayPalLocaleProviderInterface $currentLocaleProvider = null)
     {
+        if (null === $this->currentLocaleProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $currentLocaleProvider to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
     }
 
     public function provide(

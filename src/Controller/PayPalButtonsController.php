@@ -37,7 +37,13 @@ final readonly class PayPalButtonsController
 
     private CurrentPayPalLocaleProviderInterface $currentLocaleProvider;
 
-    /** @param OrderRepositoryInterface<OrderInterface> $orderRepository */
+    /**
+     * @param OrderRepositoryInterface<OrderInterface> $orderRepository
+     *
+     * @deprecated the $localeContext, $payPalConfigurationProvider, $localeProcessor and
+     *             $fundingSourcesConfigurationProvider arguments are deprecated since Sylius/PayPalPlugin 2.2.1 and
+     *             will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private Environment $twig,
         private UrlGeneratorInterface $router,

@@ -22,6 +22,10 @@ final readonly class WebhookIdProvider implements WebhookIdProviderInterface
 {
     private WebhookUrlProviderInterface $webhookUrlProvider;
 
+    /**
+     * @deprecated the $authorizeClientApi, $urlGenerator, $baseUrl and $webhookBaseUrl arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private GenericApiInterface $genericApi,
         private CacheAuthorizeClientApiInterface $authorizeClientApi,
@@ -31,6 +35,15 @@ final readonly class WebhookIdProvider implements WebhookIdProviderInterface
         ?WebhookUrlProviderInterface $webhookUrlProvider = null,
     ) {
         $this->webhookUrlProvider = $webhookUrlProvider ?? new WebhookUrlProvider($urlGenerator, $webhookBaseUrl);
+
+        if (null === $webhookUrlProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $webhookUrlProvider to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
     }
 
     public function provide(PaymentMethodInterface $paymentMethod): ?string

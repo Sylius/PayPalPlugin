@@ -24,6 +24,10 @@ use Sylius\PayPalPlugin\Model\RedirectPaymentSource;
 
 final readonly class EligibleRedirectPaymentSourcesProvider implements EligibleRedirectPaymentSourcesProviderInterface
 {
+    /**
+     * @deprecated the $authorizeClientApi and $fundingSourcesConfigurationProvider arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private CacheAuthorizeClientApiInterface $authorizeClientApi,
         private FindEligibleMethodsApiInterface $findEligibleMethodsApi,

@@ -20,6 +20,10 @@ use Symfony\Component\HttpFoundation\Request;
 
 final readonly class WebhookSignatureVerifier implements WebhookSignatureVerifierInterface
 {
+    /**
+     * @deprecated the $baseUrl argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private ClientInterface $client,
         private string $baseUrl,

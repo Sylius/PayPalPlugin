@@ -22,6 +22,10 @@ use Sylius\PayPalPlugin\Provider\PayPalItemDataProviderInterface;
 
 final readonly class UpdateOrderApi implements UpdateOrderApiInterface
 {
+    /**
+     * @deprecated the $paymentReferenceNumberProvider and $payPalItemsDataProvider arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private PayPalClientInterface $client,
         private PaymentReferenceNumberProviderInterface $paymentReferenceNumberProvider,
@@ -32,7 +36,7 @@ final readonly class UpdateOrderApi implements UpdateOrderApiInterface
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '2.2',
-                'Not passing $payPalPurchaseUnitFactory to "%s" constructor is deprecated and will be prohibited in 3.0',
+                'Not passing $payPalPurchaseUnitFactory to "%s" constructor is deprecated and will be required in 3.0',
                 self::class,
             );
         }
