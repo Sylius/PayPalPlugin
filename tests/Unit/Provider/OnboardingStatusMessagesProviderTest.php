@@ -24,7 +24,7 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
     #[Test]
     public function it_provides_no_messages_when_onboarding_is_complete(): void
     {
-        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true)));
+        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true), false));
     }
 
     #[Test]
@@ -41,7 +41,7 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                     'parameters' => ['%business_profile_url%' => 'https://www.paypal.com/businessprofile/settings'],
                 ],
             ],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, false)),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, false), false),
         );
     }
 
@@ -53,7 +53,7 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                 'message' => 'sylius_paypal.seller_onboarding_payments_not_receivable',
                 'parameters' => ['%paypal_url%' => 'https://www.paypal.com'],
             ]],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, true)),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, true), false),
         );
     }
 
@@ -65,7 +65,7 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                 'message' => 'sylius_paypal.seller_onboarding_primary_email_not_confirmed',
                 'parameters' => ['%business_profile_url%' => 'https://www.paypal.com/businessprofile/settings'],
             ]],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, false)),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, false), false),
         );
     }
 
@@ -89,14 +89,14 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                 'message' => 'sylius_paypal.seller_onboarding_vaulting_not_active',
                 'parameters' => ['%status%' => 'NEED_DATA'],
             ]],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'NEED_DATA'])),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'NEED_DATA']), false),
         );
     }
 
     #[Test]
     public function it_provides_no_vaulting_message_when_the_vaulting_capability_is_active(): void
     {
-        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'ACTIVE'])));
+        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'ACTIVE']), false));
     }
 
     #[Test]
@@ -113,7 +113,7 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                     'parameters' => ['%status%' => 'IN_REVIEW'],
                 ],
             ],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'IN_REVIEW'])),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provide(new OnboardingStatus(false, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'IN_REVIEW']), false),
         );
     }
 
@@ -125,13 +125,13 @@ final class OnboardingStatusMessagesProviderTest extends TestCase
                 'message' => 'sylius_paypal.seller_onboarding_payments_not_receivable',
                 'parameters' => ['%paypal_url%' => 'https://www.paypal.com'],
             ]],
-            (new OnboardingStatusMessagesProvider(new HostProvider()))->provideBlocking(new OnboardingStatus(false, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'IN_REVIEW'])),
+            (new OnboardingStatusMessagesProvider(new HostProvider()))->provideBlocking(new OnboardingStatus(false, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'IN_REVIEW']), false),
         );
     }
 
     #[Test]
     public function it_provides_no_blocking_messages_when_only_vaulting_is_not_active(): void
     {
-        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provideBlocking(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'NEED_DATA'])));
+        self::assertSame([], (new OnboardingStatusMessagesProvider(new HostProvider()))->provideBlocking(new OnboardingStatus(true, true, ['PAYPAL_WALLET_VAULTING_ADVANCED' => 'NEED_DATA']), false));
     }
 }

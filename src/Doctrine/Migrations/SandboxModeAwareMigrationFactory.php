@@ -16,6 +16,11 @@ namespace Sylius\PayPalPlugin\Doctrine\Migrations;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\Migrations\Version\MigrationFactory;
 
+/**
+ * @internal
+ *
+ * @deprecated since Sylius/PayPalPlugin 3.0 and will be removed in Sylius/PayPalPlugin 4.0. It only passes the deprecated "sylius_paypal.sandbox" option to the upgrade migrations.
+ */
 final class SandboxModeAwareMigrationFactory implements MigrationFactory
 {
     public function __construct(

@@ -35,16 +35,4 @@ final readonly class OrderProvider implements OrderProviderInterface
 
         return $order;
     }
-
-    public function provideOrderByToken(string $token): OrderInterface
-    {
-        /** @var OrderInterface|null $order */
-        $order = $this->orderRepository->findOneByTokenValue($token);
-
-        if ($order === null) {
-            throw OrderNotFoundException::withToken($token);
-        }
-
-        return $order;
-    }
 }
