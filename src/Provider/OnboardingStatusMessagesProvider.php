@@ -22,7 +22,7 @@ final readonly class OnboardingStatusMessagesProvider implements OnboardingStatu
     {
     }
 
-    public function provide(OnboardingStatus $status, bool $sandbox = false): array
+    public function provide(OnboardingStatus $status, bool $sandbox): array
     {
         $messages = $this->provideBlocking($status, $sandbox);
 
@@ -39,7 +39,7 @@ final readonly class OnboardingStatusMessagesProvider implements OnboardingStatu
         return $messages;
     }
 
-    public function provideBlocking(OnboardingStatus $status, bool $sandbox = false): array
+    public function provideBlocking(OnboardingStatus $status, bool $sandbox): array
     {
         $messages = [];
 

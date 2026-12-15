@@ -13,6 +13,11 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Doctrine\Migrations;
 
+/**
+ * @internal
+ *
+ * @deprecated since Sylius/PayPalPlugin 3.0 and will be removed in Sylius/PayPalPlugin 4.0. It only passes the deprecated "sylius_paypal.sandbox" option to the upgrade migrations.
+ */
 interface SandboxModeAwareMigrationInterface
 {
     public function setSandbox(bool $sandbox): void;

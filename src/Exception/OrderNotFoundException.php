@@ -22,11 +22,6 @@ final class OrderNotFoundException extends NotFoundHttpException
         parent::__construct($message ?? 'Order not found');
     }
 
-    public static function withToken(string $token): self
-    {
-        return new self(sprintf('Order with token "%s" not found', $token));
-    }
-
     public static function withId(int $id): self
     {
         return new self(sprintf('Order with id %d not found', $id));

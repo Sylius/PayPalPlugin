@@ -21,16 +21,16 @@ use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Sylius\Component\Payment\PaymentTransitions;
 use Sylius\PayPalPlugin\Checker\PayerActionCheckerInterface;
 use Sylius\PayPalPlugin\Exception\PaymentNotFoundException;
-use Sylius\PayPalPlugin\Provider\FlashBagProvider;
 use Sylius\PayPalPlugin\Repository\Query\PaypalPaymentQueryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 
 final readonly class PayPalPaymentOnErrorAction
 {
     public function __construct(
-        private RequestStack $flashBagOrRequestStack,
+        private RequestStack $requestStack,
         private LoggerInterface $logger,
         private PaypalPaymentQueryInterface $paypalPaymentQuery,
         private StateMachineInterface $stateMachine,
@@ -48,9 +48,9 @@ final readonly class PayPalPaymentOnErrorAction
         $error = $payload['error'] ?? null;
         $this->logger->error(is_string($error) ? $error : $content);
 
-        FlashBagProvider::getFlashBag($this->flashBagOrRequestStack)
-            ->add('error', 'sylius_paypal.something_went_wrong')
-        ;
+        /** @var FlashBagInterface $flashBag */
+        $flashBag = $this->requestStack->getSession()->getBag('flashes');
+        $flashBag->add('error', 'sylius_paypal.something_went_wrong');
 
         $payPalOrderId = $payload['payPalOrderId'] ?? null;
         if (is_string($payPalOrderId) && '' !== $payPalOrderId) {

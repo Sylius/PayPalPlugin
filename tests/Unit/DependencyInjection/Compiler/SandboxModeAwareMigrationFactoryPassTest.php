@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Sylius\PayPalPlugin\DependencyInjection\Compiler;
+namespace Tests\Sylius\PayPalPlugin\Unit\DependencyInjection\Compiler;
 
 use Doctrine\Migrations\Version\MigrationFactory;
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractCompilerPassTestCase;

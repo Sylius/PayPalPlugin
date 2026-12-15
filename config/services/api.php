@@ -35,8 +35,6 @@ use Sylius\PayPalPlugin\Api\FindEligibleMethodsApi;
 use Sylius\PayPalPlugin\Api\FindEligibleMethodsApiInterface;
 use Sylius\PayPalPlugin\Api\GenericApi;
 use Sylius\PayPalPlugin\Api\GenericApiInterface;
-use Sylius\PayPalPlugin\Api\IdentityApi;
-use Sylius\PayPalPlugin\Api\IdentityApiInterface;
 use Sylius\PayPalPlugin\Api\OrderDetailsApi;
 use Sylius\PayPalPlugin\Api\OrderDetailsApiInterface;
 use Sylius\PayPalPlugin\Api\PaymentTokenApi;
@@ -203,11 +201,6 @@ return static function (ContainerConfigurator $container) {
         ->args([service('sylius_paypal.client.paypal')]);
 
     $services->alias(PaymentTokenApiInterface::class, 'sylius_paypal.api.payment_token');
-
-    $services->set('sylius_paypal.api.identity', IdentityApi::class)
-        ->args([service('sylius_paypal.client.paypal')]);
-
-    $services->alias(IdentityApiInterface::class, 'sylius_paypal.api.identity');
 
     $services->set('sylius_paypal.api.order_details', OrderDetailsApi::class)
         ->args([

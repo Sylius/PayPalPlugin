@@ -17,8 +17,7 @@
         "sylius-labs/doctrine-migrations-extra-bundle": "^0.2 || ^0.3",
         "sylius/sylius": "^2.2.9",
         "sylius/telemetry": "^1.0",
-        "symfony/clock": "^6.4 || ^7.4 || ^8.0",
-        "symfony/mailer": "^6.4 || ^7.4 || ^8.0"
+        "symfony/clock": "^6.4 || ^7.4 || ^8.0"
     },
     "require-dev": {
         "behat/behat": "^3.22 || 4.0.0-alpha1",
@@ -39,7 +38,6 @@
         "phpunit/phpunit": "^10.5",
         "sylius-labs/behat-chrome-extension": "^1.5",
         "sylius-labs/coding-standard": "^4.4",
-        "sylius/sylius-rector": "^1.0",
         "sylius/test-application": "^2.0.0@alpha",
         "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
         "symfony/debug-bundle": "^6.4 || ^7.4 || ^8.0",
@@ -55,12 +53,13 @@
     "autoload": {
         "psr-4": {
             "Sylius\\PayPalPlugin\\": "src/",
-            "Tests\\Sylius\\PayPalPlugin\\": "tests/"
+            "Tests\\Sylius\\PayPalPlugin\\Behat\\": "tests/Behat/",
+            "Tests\\Sylius\\PayPalPlugin\\Service\\": "tests/Service/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Sylius\\PayPalPlugin\\TestApplication\\": "tests/TestApplication/src/"
+            "Tests\\Sylius\\PayPalPlugin\\": "tests/"
         }
     },
     "config": {

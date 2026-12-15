@@ -16,9 +16,9 @@ namespace Sylius\PayPalPlugin\Listener;
 use Sylius\Bundle\ResourceBundle\Event\ResourceControllerEvent;
 use Sylius\Component\Core\Model\PaymentMethodInterface;
 use Sylius\PayPalPlugin\DependencyInjection\SyliusPayPalExtension;
-use Sylius\PayPalPlugin\Provider\FlashBagProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Webmozart\Assert\Assert;
 
@@ -26,7 +26,7 @@ final readonly class PayPalPaymentMethodListener
 {
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        private RequestStack $flashBagOrRequestStack,
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -40,9 +40,9 @@ final readonly class PayPalPaymentMethodListener
             return;
         }
 
-        FlashBagProvider::getFlashBag($this->flashBagOrRequestStack)
-            ->add('info', 'sylius_paypal.create_paypal_payment_method_via_onboarding')
-        ;
+        /** @var FlashBagInterface $flashBag */
+        $flashBag = $this->requestStack->getSession()->getBag('flashes');
+        $flashBag->add('info', 'sylius_paypal.create_paypal_payment_method_via_onboarding');
 
         $event->setResponse(new RedirectResponse($this->urlGenerator->generate('sylius_admin_payment_method_index')));
     }

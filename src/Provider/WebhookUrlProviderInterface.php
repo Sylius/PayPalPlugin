@@ -19,6 +19,7 @@ interface WebhookUrlProviderInterface
 {
     public const ROUTE = 'sylius_payment_method_notify';
 
+    /** @deprecated since Sylius/PayPalPlugin 3.0 and will be removed in Sylius/PayPalPlugin 4.0. It only serves finding the webhooks still registered on the 2.x URL. */
     public const LEGACY_PATH = '/paypal-webhook/api/';
 
     public function provide(PaymentMethodInterface $paymentMethod): string;
