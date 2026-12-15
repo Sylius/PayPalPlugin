@@ -35,10 +35,4 @@ final class OrderNotFoundExceptionTest extends TestCase
     {
         self::assertSame('Order with id 42 not found', OrderNotFoundException::withId(42)->getMessage());
     }
-
-    #[Test]
-    public function it_names_the_token_in_the_message(): void
-    {
-        self::assertSame('Order with token "TOKEN" not found', OrderNotFoundException::withToken('TOKEN')->getMessage());
-    }
 }

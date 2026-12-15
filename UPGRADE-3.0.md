@@ -1671,6 +1671,13 @@
    `sylius_paypal.invalid_form` messages are no longer used by any template and have been removed from every locale.
    Define them in your application if your templates use them.
 
+1. **`OrderProviderInterface::provideOrderByToken()` has been removed.**
+
+   Nothing has looked an order up by its token since the 2.x checkout controllers were removed.
+   `Sylius\PayPalPlugin\Provider\OrderProviderInterface::provideOrderByToken()`, its implementation in
+   `Sylius\PayPalPlugin\Provider\OrderProvider` and `Sylius\PayPalPlugin\Exception\OrderNotFoundException::withToken()`
+   have been removed. Use `OrderRepositoryInterface::findOneByTokenValue()` instead.
+
 1. **The classes and arguments deprecated since 1.x have been removed.**
 
    The following have been removed:
