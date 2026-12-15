@@ -1283,7 +1283,6 @@
    | `Sylius\PayPalPlugin\Api\CreateOrderApiInterface` | `create()` |
    | `Sylius\PayPalPlugin\Api\FindEligibleMethodsApiInterface` | `find()` |
    | `Sylius\PayPalPlugin\Api\GenericApiInterface` | `get()` |
-   | `Sylius\PayPalPlugin\Api\IdentityApiInterface` | `generateToken()` |
    | `Sylius\PayPalPlugin\Api\OrderDetailsApiInterface` | `get()` |
    | `Sylius\PayPalPlugin\Api\RefundPaymentApiInterface` | `refund()` |
    | `Sylius\PayPalPlugin\Api\UpdateOrderAddressApiInterface` | `update()` |
@@ -1705,6 +1704,7 @@
    | Removed | Replacement |
    |---|---|
    | `Sylius\PayPalPlugin\Api\CreateOrderApi::PAYPAL_INTENT_CAPTURE` | `Sylius\PayPalPlugin\Model\PayPalOrder::INTENT_CAPTURE` |
+   | `Sylius\PayPalPlugin\Api\IdentityApi` and its interface (`sylius_paypal.api.identity`) | none |
    | the `sylius_is_paypal_enabled` Twig function and `Sylius\PayPalPlugin\Twig\PayPalExtension::isPayPalEnabled()` | none |
    | the `enable_paypal` main action of the `sylius_admin_payment_method` grid, its `enable_paypal` action type and the `@SyliusPayPalPlugin/admin/payment_method/grid/action/enable_paypal.html.twig` template | the PayPal row of the admin payment method list |
    | the `orderID` key of the `CreatePayPalOrderFromCartAction` and `PreUpgradeCheckoutController::completePayPalOrderAction()` responses | `orderId` |
