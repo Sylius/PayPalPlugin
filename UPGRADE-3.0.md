@@ -371,11 +371,11 @@
 1. **The PayPal payment method can only be created through the onboarding.**
 
    Opening the admin create form for the `sylius_paypal` gateway (`/admin/payment-methods/new/sylius_paypal`)
-   now always redirects to the payment methods list. In 2.1 the form was blocked only when a PayPal payment
-   method already existed; now it is blocked as well when none exists, and the admin is pointed to the
-   onboarding with the `sylius_paypal.create_paypal_payment_method_via_onboarding` flash. Create the payment
-   method with the onboarding available on the payment methods list (or the sandbox onboarding in sandbox
-   mode) instead of filling the credentials in by hand.
+   now always redirects to the payment methods list. In 2.2 the form was blocked when a PayPal payment method
+   already existed, and otherwise redirected to the facilitator onboarding in production and was usable in sandbox
+   mode; now it is blocked in every case, and the admin is pointed to the onboarding with the
+   `sylius_paypal.create_paypal_payment_method_via_onboarding` flash. Create the payment method with the production
+   or sandbox onboarding available on the payment methods list instead of filling the credentials in by hand.
 
    A store can connect several PayPal accounts. Each onboarding creates a new PayPal payment method (`PAYPAL` named
    "PayPal", `PAYPAL_2` named "PayPal 2", ...) in the mode it was started in, with Pay Later and Pay Later messaging
@@ -426,6 +426,16 @@
     ) {
    ```
 
+1. **The PayPal order of a payment is forgotten when the buyer chooses another payment method.**
+
+   When the buyer switches from PayPal to another payment method, the details of a `cart` or `new` payment that
+   still hold a PayPal order are cleared, so the payment no longer carries the abandoned PayPal order. It is done on
+   the `select_payment` transition of `sylius_order_checkout`
+   (`sylius_paypal.listener.workflow.remove_paypal_payment_details`, or the `paypal_remove_paypal_payment_details`
+   winzou callback) and when an order is updated through the resource controller
+   (`sylius_paypal.listener.remove_paypal_payment_details`, on `sylius.order.pre_update`), both through
+   `sylius_paypal.remover.payment_details`.
+
 ## New features and configuration
 
 ### Several PayPal accounts and modes
@@ -466,6 +476,7 @@
    -    private UrlGeneratorInterface $urlGenerator,
    -    private string $baseUrl,
    -    private string $webhookBaseUrl = '',
+   -    ?WebhookUrlProviderInterface $webhookUrlProvider = null,
    +    private HostProviderInterface $hostProvider,
    +    private WebhookUrlProviderInterface $webhookUrlProvider,
     ) {
@@ -595,8 +606,9 @@
    ```diff
     // Sylius\PayPalPlugin\Provider\EligibleRedirectPaymentSourcesProvider
     public function __construct(
+   -    private CacheAuthorizeClientApiInterface $authorizeClientApi,
         private FindEligibleMethodsApiInterface $findEligibleMethodsApi,
-        private PayPalFundingSourcesConfigurationProviderInterface $fundingSourcesConfigurationProvider,
+   -    private PayPalFundingSourcesConfigurationProviderInterface $fundingSourcesConfigurationProvider,
         private LoggerInterface $logger,
    +    private PaymentAuthorizationCheckerInterface $paymentAuthorizationChecker,
     ) {
@@ -634,15 +646,21 @@
 
    | Service | Role |
    |---|---|
-   | `sylius_paypal.controller.capture_authorization` (route `sylius_paypal_admin_order_payment_capture_authorization`) | the admin panel button |
+   | `sylius_paypal.controller.capture_authorization` (routes `sylius_paypal_admin_order_payment_capture_authorization`, `PUT /admin/orders/{orderId}/payments/{id}/capture-paypal-authorization`, and `sylius_paypal_admin_payment_capture_authorization`, `PUT /admin/payments/{id}/capture-paypal-authorization`) | the admin panel buttons on the order page and on the payment list |
    | `sylius_paypal.applicator.payment_capture` | the admin API operation |
    | `sylius_paypal.dispatcher.capture_authorization_payment_request` | dispatches the Payment Request |
    | `sylius_paypal.completer.capture_authorization_payment_request` | completes the request once a pending capture completes |
    | `sylius_paypal.checker.payment_completion` | guards the `complete` transition |
 
+   On the payment list, the `complete` item action of the `sylius_admin_payment` grid now has the `complete_payment`
+   type (`@SyliusPayPalPlugin/admin/payment/grid/action/complete_payment.html.twig`), which sends an authorized PayPal
+   payment to the capture route and renders the core transition button for any other payment. With the winzou state
+   machine, the `sylius_payment` graph gets the `paypal_capture_confirmed` guard on `complete` and the
+   `paypal_complete_capture_authorization_payment_requests` (after `complete` from `authorized`) and
+   `paypal_void_cancelled_authorization` (after `cancel` from `authorized`) callbacks.
+
    The `capture_authorization` and `void_authorization` actions are for the admin only, so keep them out of
-   `sylius_api.shop_payment_request.allowed_actions`. That list exists since Sylius 2.1.16 and 2.2.9; earlier versions
-   let a shop customer request any action, so run one of these versions or later.
+   `sylius_api.shop_payment_request.allowed_actions`.
 
 1. **The authorization of a cancelled PayPal payment is voided through a Payment Request.**
 
@@ -658,7 +676,7 @@
    ```
 
    When a payment is cancelled while its order is not, for example after a void made at PayPal, Sylius moves the
-   order's `payment_state` back to `awaiting_payment` only since Sylius 2.2.7.
+   order's `payment_state` back to `awaiting_payment`.
 
 ### Webhooks
 
@@ -682,7 +700,7 @@
    | `CHECKOUT.ORDER.PROCESSED`, `CHECKOUT.ORDER.COMPLETED` | ignored; the capture events settle the payment |
    | `PAYMENT.AUTHORIZATION.CREATED` | authorizes the payment whose authorization PayPal created, when the payer never came back to the shop |
    | `PAYMENT.AUTHORIZATION.VOIDED` | cancels the authorized payment whose authorization was voided outside the shop, without voiding it again |
-   | `VAULT.PAYMENT-TOKEN.CREATED`, `VAULT.PAYMENT-TOKEN.DELETED` | ignored and answered `204`; the webhook is subscribed to them for vaulting the PayPal wallet in a later release |
+   | `VAULT.PAYMENT-TOKEN.CREATED`, `VAULT.PAYMENT-TOKEN.DELETED` | ignored and answered `204`; the webhook is subscribed to them for the vaulting handled from 3.1 |
 
    ```diff
     // Sylius\PayPalPlugin\Verifier\WebhookRequestVerifierInterface
@@ -779,11 +797,28 @@
     public function updateRegistered(PaymentMethodInterface $paymentMethod, WebhookRegistration $registration): void;
    ```
 
+   `SellerWebhookEventTypesRegistrar` reads the webhook from PayPal before updating it:
+
+   ```diff
+    // Sylius\PayPalPlugin\Registrar\SellerWebhookEventTypesRegistrar
+    public function __construct(
+        private WebhookIdProviderInterface $webhookIdProvider,
+   -    private CacheAuthorizeClientApiInterface $authorizeClientApi,
+        private UpdateWebhookApiInterface $updateWebhookApi,
+        private WebhookApiInterface $webhookApi,
+   +    private GenericApiInterface $genericApi,
+   +    private HostProviderInterface $hostProvider,
+        private WebhookUrlProviderInterface $webhookUrlProvider,
+   +    private WebhookIdUpdaterInterface $webhookIdUpdater,
+    ) {
+   ```
+
    The onboarding stores the id, the URL and the event types of the webhook it registers the same way:
 
    ```diff
     // Sylius\PayPalPlugin\Registrar\SellerWebhookRegistrar
     public function __construct(
+   -    private AuthorizeClientApiInterface $authorizeClientApi,
    -    private UrlGeneratorInterface $urlGenerator,
         private WebhookApiInterface $webhookApi,
    -    ?WebhookUrlProviderInterface $webhookUrlProvider = null,
@@ -1079,10 +1114,11 @@
 1. **PayPal API requests are retried by a PSR-18 decorator.**
 
    `Sylius\PayPalPlugin\Client\RetryingHttpClient` (service `sylius_paypal.http_client.retrying`) wraps
-   `sylius_paypal.http_client` and resends the very same request on network errors, `429`, `500`, `502`, `503` and
-   `504`, with a jittered exponential backoff (250 ms doubled per attempt, capped at 2 s). A `Retry-After` of up to
-   2 seconds is honoured; a longer one ends the retries. A request keeps its `PayPal-Request-Id` and body on every
-   attempt. `PayPalClient`, `AuthorizeClientApi` and `WebhookSignatureVerifier` send through it.
+   `sylius_paypal.http_client.logging` (see "Every PayPal API call is logged with its request, response and debug
+   id"), which wraps `sylius_paypal.http_client`, and resends the very same request on network errors, `429`, `500`,
+   `502`, `503` and `504`, with a jittered exponential backoff (250 ms doubled per attempt, capped at 2 s). A
+   `Retry-After` of up to 2 seconds is honoured; a longer one ends the retries. A request keeps its `PayPal-Request-Id`
+   and body on every attempt. `PayPalClient`, `AuthorizeClientApi` and `WebhookSignatureVerifier` send through it.
 
    The `sylius_paypal.request_trials_limit` parameter (default `5`) has been replaced by
    `sylius_paypal.api.max_attempts` (default `3`), the total number of attempts. The waits go through
@@ -1090,8 +1126,8 @@
    required.
 
    Network errors of any PSR-18 client are now retried; before, only Guzzle's `ConnectException` was.
-   `sylius_paypal.http_client` is still an alias of `sylius.http_client`; point it to a scoped HTTP client to set
-   timeouts for the PayPal API.
+   The PayPal API is called through the new `sylius_paypal.http_client` alias of `sylius.http_client`, which 2.2
+   injected directly; point the alias to a scoped HTTP client to set timeouts for the PayPal API.
 
 1. **Failed PayPal API calls throw typed exceptions instead of returning the error body.**
 
@@ -1178,6 +1214,10 @@
 
    The `sylius_paypal.facilitator_url` parameter has been removed as well. The admin create form for the
    `sylius_paypal` gateway no longer fills the payment method in from an `onboarding_id` query parameter.
+
+   The onboarding runs in a PayPal window opened from the `sylius_paypal:live_onboarding_modal` component, which
+   posts its result to the new `sylius_paypal_admin_complete_onboarding` route (`POST /admin/onboarding/complete`,
+   `sylius_paypal.controller.complete_onboarding`); that controller creates the PayPal payment method.
 
    The `Sylius\PayPalPlugin\Model\PayPalGatewayConfig::ONBOARDING_ID` constant has been removed. The `onboarding_id`
    key stored in the gateway config by the facilitator-based onboarding is no longer read and can be left in place.
@@ -1440,7 +1480,9 @@
 
    `CacheAuthorizeClientApi` keeps the token until five minutes before the `expires_in` PayPal returns, instead of a
    fixed hour, and refreshes the payment method's row in place instead of deleting and inserting it. For a payment
-   method that is not saved yet, as during the onboarding, the token is fetched without being stored.
+   method that is not saved yet, as during the onboarding, the token is fetched without being stored. Saving a PayPal
+   payment method in the admin removes its cached token (`sylius_paypal.listener.remove_cached_access_token`, on
+   `sylius.payment_method.pre_update`), so changed credentials take effect at once.
 
    `CacheAuthorizeClientApiInterface` has gained `invalidate(PaymentMethodInterface $paymentMethod): void`, which
    expires the cached token, and the constructor takes the clock and the new `PayPalCredentialsRepositoryInterface`
@@ -1680,6 +1722,14 @@
 
    The templates of the fields added in 3.0 are in the same directory.
 
+1. **The create PayPal payment method modal starts the onboarding.**
+
+   `@SyliusPayPalPlugin/admin/payment_method/grid/confirmation_modal_create_paypal.html.twig` renders the
+   `sylius_paypal:live_onboarding_modal` component instead of `sylius_admin:confirmation_modal` with a link to the
+   create form. The create dropdown of the payment method list offers both the production and the sandbox onboarding,
+   whatever the mode and however many PayPal payment methods exist; 2.2 offered one of them, and only while no PayPal
+   payment method existed. Rework overrides of these templates on top of the 3.0 ones.
+
 ## Removals
 
 1. **The SFTP payouts report download has been removed.**
@@ -1727,7 +1777,7 @@
 
 1. **Unused translations have been removed.**
 
-   The `sylius_paypal.add_paypal_account`, `sylius_paypal.back_to_store`, `sylius_paypal.billing_info`,
+   The `sylius_paypal.back_to_store`, `sylius_paypal.billing_info`,
    `sylius_paypal.credit_card`, `sylius_paypal.credit_card_number`, `sylius_paypal.enable_paypal` and
    `sylius_paypal.invalid_form` messages are no longer used by any template and have been removed from every locale.
    Define them in your application if your templates use them.
