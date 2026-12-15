@@ -102,7 +102,7 @@ use Sylius\PayPalPlugin\Provider\ExperienceContextProviderInterface;
 use Sylius\PayPalPlugin\Provider\HostProvider;
 use Sylius\PayPalPlugin\Provider\HostProviderInterface;
 use Sylius\PayPalPlugin\Provider\OrderItemNonNeutralTaxesProvider;
-use Sylius\PayPalPlugin\Provider\OrderItemNonNeutralTaxProviderInterface;
+use Sylius\PayPalPlugin\Provider\OrderItemNonNeutralTaxesProviderInterface;
 use Sylius\PayPalPlugin\Provider\OrderProvider;
 use Sylius\PayPalPlugin\Provider\OrderProviderInterface;
 use Sylius\PayPalPlugin\Provider\PaymentReferenceNumberProvider;
@@ -330,7 +330,7 @@ return static function (ContainerConfigurator $container) {
 
     $services->set('sylius_paypal.provider.order_item_non_neutral_tax', OrderItemNonNeutralTaxesProvider::class);
 
-    $services->alias(OrderItemNonNeutralTaxProviderInterface::class, 'sylius_paypal.provider.order_item_non_neutral_tax');
+    $services->alias(OrderItemNonNeutralTaxesProviderInterface::class, 'sylius_paypal.provider.order_item_non_neutral_tax');
 
     $services->set('sylius_paypal.provider.paypal_item_data', PayPalItemDataProvider::class)
         ->args([
