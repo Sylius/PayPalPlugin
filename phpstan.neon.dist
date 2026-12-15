@@ -8,6 +8,10 @@ parameters:
     paths:
         - src
 
+    excludePaths:
+        # The config tree builder of Symfony 6.4 is not generic, so PHPStan cannot follow its fluent calls
+        - 'src/DependencyInjection/Configuration.php'
+
     ignoreErrors:
         - identifier: missingType.iterableValue
 
