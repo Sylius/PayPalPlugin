@@ -11,5 +11,12 @@ Feature: Seeing the PayPal mode of a payment method
 
     @ui
     Scenario: Seeing the sandbox mode label of a PayPal payment method
+        Given the store uses PayPal in sandbox mode
         When I want to modify the "PayPal" payment method
         Then it should be marked as working in sandbox mode
+
+    @ui
+    Scenario: Seeing the production mode label of a PayPal payment method
+        Given the store uses PayPal in production mode
+        When I want to modify the "PayPal" payment method
+        Then it should be marked as working in production mode

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Factory;
 
+use Sylius\PayPalPlugin\AmountUtils;
 use Sylius\PayPalPlugin\Model\PayPalShippingOptions;
 
 final readonly class ShippingCallbackResponseFactory implements ShippingCallbackResponseFactoryInterface
@@ -80,7 +81,7 @@ final readonly class ShippingCallbackResponseFactory implements ShippingCallback
 
         $breakdown['tax_total'] = [
             'currency_code' => $selected->currencyCode(),
-            'value' => number_format($taxTotal / 100, 2, '.', ''),
+            'value' => AmountUtils::toPayPalValue($taxTotal, $selected->currencyCode()),
         ];
         $amount['breakdown'] = $breakdown;
 

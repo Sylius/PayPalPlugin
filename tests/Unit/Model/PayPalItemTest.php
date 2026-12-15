@@ -60,4 +60,13 @@ final class PayPalItemTest extends TestCase
         self::assertSame('A very nice product', $result['description']);
         self::assertSame('http://localhost/products/product-one', $result['url']);
     }
+
+    #[Test]
+    public function it_rounds_the_amounts_of_a_currency_without_decimals_to_whole_units(): void
+    {
+        $item = (new PayPalItem('PRODUCT_ONE', 3, 2029, 203, 'JPY', 'PHYSICAL_GOODS'))->toArray();
+
+        self::assertSame(['value' => '20', 'currency_code' => 'JPY'], $item['unit_amount']);
+        self::assertSame(['value' => '2', 'currency_code' => 'JPY'], $item['tax']);
+    }
 }

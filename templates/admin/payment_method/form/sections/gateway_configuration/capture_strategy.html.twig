@@ -1,0 +1,18 @@
+{% set form = hookable_metadata.context.form.gatewayConfig.config %}
+
+<style>
+    [data-capture-strategy]:has(option[value="authorize"]:checked) [data-capture-strategy-help="capture"],
+    [data-capture-strategy]:has(option[value="capture"]:checked) [data-capture-strategy-help="authorize"] {
+        display: none;
+    }
+</style>
+
+<div class="col-12 col-md-6">
+    <div class="mb-3" data-capture-strategy>
+        <label class="form-label required" for="{{ form.use_authorize.vars.id }}">{{ form.use_authorize.vars.label|trans }}</label>
+        {{ form_widget(form.use_authorize, sylius_test_form_attribute('capture-strategy')) }}
+        <div class="text-muted small mt-1" data-capture-strategy-help="capture">{{ 'sylius_paypal.capture_strategy_capture_help'|trans }}</div>
+        <div class="text-muted small mt-1" data-capture-strategy-help="authorize">{{ 'sylius_paypal.capture_strategy_authorize_help'|trans }}</div>
+        {{ form_errors(form.use_authorize) }}
+    </div>
+</div>

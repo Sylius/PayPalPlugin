@@ -55,31 +55,11 @@ final class OrderProviderTest extends TestCase
     }
 
     #[Test]
-    public function provides_order_by_given_token(): void
-    {
-        $order = $this->createMock(OrderInterface::class);
-        $this->orderRepository->method('findOneByTokenValue')->with('token-str')->willReturn($order);
-
-        $result = $this->provider->provideOrderByToken('token-str');
-
-        self::assertSame($order, $result);
-    }
-
-    #[Test]
     public function throws_error_if_order_is_not_found_by_id(): void
     {
         $this->orderRepository->method('find')->with(123)->willReturn(null);
 
         $this->expectException(OrderNotFoundException::class);
         $this->provider->provideOrderById(123);
-    }
-
-    #[Test]
-    public function throws_error_if_order_is_not_found_by_token(): void
-    {
-        $this->orderRepository->method('findOneByTokenValue')->with('token')->willReturn(null);
-
-        $this->expectException(OrderNotFoundException::class);
-        $this->provider->provideOrderByToken('token');
     }
 }

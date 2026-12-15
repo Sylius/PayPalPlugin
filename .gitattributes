@@ -1,8 +1,9 @@
 /.github                        export-ignore
 /etc                            export-ignore
+/features                       export-ignore
 /node_modules                   export-ignore
 /tests/DataFixtures             export-ignore
-/tests/DependencyInjection      export-ignore
+/tests/Functional               export-ignore
 /tests/TestApplication          export-ignore
 /tests/Unit                     export-ignore
 .gitattributes                  export-ignore

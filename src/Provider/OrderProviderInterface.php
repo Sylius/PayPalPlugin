@@ -20,7 +20,4 @@ interface OrderProviderInterface
 {
     /** @throws OrderNotFoundException */
     public function provideOrderById(int $id): OrderInterface;
-
-    /** @throws OrderNotFoundException */
-    public function provideOrderByToken(string $token): OrderInterface;
 }

@@ -274,4 +274,50 @@ final class PayPalPurchaseUnitTest extends TestCase
         self::assertSame([['name' => 'PRODUCT', 'quantity' => 3]], $purchaseUnit->toArray()['items']);
         self::assertSame('4.92', $purchaseUnit->toArray()['amount']['breakdown']['tax_total']['value']);
     }
+
+    #[Test]
+    public function it_rounds_the_amounts_of_a_currency_without_decimals_and_gives_the_rounding_up_to_the_discount(): void
+    {
+        $purchaseUnit = new PayPalPurchaseUnit('REFERENCE_ID', 'INVOICE_ID', 'JPY', 7330, 1050, 60, 6, -120, 'MERCHANT_ID', [], false);
+
+        self::assertSame([
+            'currency_code' => 'JPY',
+            'value' => '73',
+            'breakdown' => [
+                'shipping' => ['currency_code' => 'JPY', 'value' => '11'],
+                'item_total' => ['currency_code' => 'JPY', 'value' => '60'],
+                'tax_total' => ['currency_code' => 'JPY', 'value' => '6'],
+                'discount' => ['currency_code' => 'JPY', 'value' => '4'],
+                'shipping_discount' => ['currency_code' => 'JPY', 'value' => '0'],
+            ],
+        ], $purchaseUnit->toArray()['amount']);
+    }
+
+    #[Test]
+    public function it_rounds_the_amounts_of_a_currency_without_decimals_and_gives_the_rounding_down_to_the_handling(): void
+    {
+        $purchaseUnit = new PayPalPurchaseUnit('REFERENCE_ID', 'INVOICE_ID', 'JPY', 7849, 1049, 60, 6, 0, 'MERCHANT_ID', [], false);
+
+        self::assertSame([
+            'currency_code' => 'JPY',
+            'value' => '78',
+            'breakdown' => [
+                'shipping' => ['currency_code' => 'JPY', 'value' => '10'],
+                'item_total' => ['currency_code' => 'JPY', 'value' => '60'],
+                'tax_total' => ['currency_code' => 'JPY', 'value' => '6'],
+                'discount' => ['currency_code' => 'JPY', 'value' => '0'],
+                'shipping_discount' => ['currency_code' => 'JPY', 'value' => '0'],
+                'handling' => ['currency_code' => 'JPY', 'value' => '2'],
+            ],
+        ], $purchaseUnit->toArray()['amount']);
+    }
+
+    #[Test]
+    public function it_does_not_balance_the_breakdown_of_a_currency_with_decimals(): void
+    {
+        $breakdown = (new PayPalPurchaseUnit('REFERENCE_ID', 'INVOICE_ID', 'USD', 7330, 1050, 60, 6, 0, 'MERCHANT_ID', [], false))->toArray()['amount']['breakdown'];
+
+        self::assertArrayNotHasKey('handling', $breakdown);
+        self::assertSame('0.00', $breakdown['discount']['value']);
+    }
 }
