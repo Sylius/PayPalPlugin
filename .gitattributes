@@ -1,5 +1,6 @@
 /.github                        export-ignore
 /etc                            export-ignore
+/node_modules                   export-ignore
 /tests/DataFixtures             export-ignore
 /tests/DependencyInjection      export-ignore
 /tests/TestApplication          export-ignore
