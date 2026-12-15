@@ -23,8 +23,8 @@
      `app.admin` build; `@SyliusPayPalPlugin/admin/shared/helper/payment_method_icon.html.twig` renders them from
      Sylius Admin again and keeps only the Pay Later and Trustly ones
 
-   The plugin now requires `symfony/clock`. `phpseclib/phpseclib` is no longer required; require it in your
-   application if your code uses it.
+   The plugin now requires `symfony/clock`. `phpseclib/phpseclib` and `symfony/mailer` are no longer required;
+   require them in your application if your code uses them.
 
 1. **Remove the import of the 2.x webhook route and import the Sylius notify routes.**
 
