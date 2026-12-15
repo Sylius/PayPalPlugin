@@ -2,7 +2,11 @@
 
 ## Required actions
 
-1. **Sylius 2.2.9 or later is required.**
+1. **Require the plugin in `^3.0`, with Sylius 2.2.9 or later.**
+
+   ```bash
+   composer require sylius/paypal-plugin:^3.0
+   ```
 
    `sylius/sylius` is now required in `^2.2.9`, as the admin payment method pages rely on the
    `sylius_has_payment_method_with_gateway_factory` Twig function, the
@@ -19,6 +23,42 @@
      `app.admin` build; `@SyliusPayPalPlugin/admin/shared/helper/payment_method_icon.html.twig` renders them from
      Sylius Admin again and keeps only the Pay Later and Trustly ones
 
+   The plugin now requires `symfony/clock`. `phpseclib/phpseclib` is no longer required; require it in your
+   application if your code uses it.
+
+1. **Remove the import of the 2.x webhook route and import the Sylius notify routes.**
+
+   `@SyliusPayPalPlugin/config/routes/webhook.yaml` has been removed. A shop importing
+   `@SyliusPayPalPlugin/config/routes.yaml` needs no change; a shop importing the files under `config/routes/` one by
+   one has to remove the import of `webhook.yaml`, or the application no longer boots.
+
+   PayPal webhooks are now accepted on Sylius' `sylius_payment_method_notify` route (`/payment-methods/{code}`). Make
+   sure your application imports it, as Sylius-Standard does in `config/routes/sylius_shop.yaml`:
+
+   ```yaml
+   sylius_payment_notify:
+       resource: "@SyliusPaymentBundle/Resources/config/routing/integrations/sylius.yaml"
+   ```
+
+   Without it, the plugin cannot generate the webhook URL, so `sylius-paypal:register-webhook-event-types` and the
+   onboarding fail.
+
+1. **Rebuild the assets.**
+
+   The shop Stimulus controllers and the admin entrypoint of the plugin have changed. The shop package is installed
+   from `file:vendor/sylius/paypal-plugin/assets/shop` (see UPGRADE-2.2.md), and its version has not changed, so the
+   package manager keeps the 2.x copy in `node_modules` until it is reinstalled. Reinstall it, rebuild the assets and
+   clear the cache:
+
+   ```bash
+   yarn install --force
+   yarn build
+   bin/console cache:clear
+   ```
+
+   Without it, the payment page runs the 2.x scripts against the 3.0 templates, and the admin has no script for the
+   onboarding and permissions windows, so the "Update PayPal permissions" step below cannot be done.
+
 1. **Generate the payment encryption key.**
 
    Generate the key Sylius encrypts payment data with, unless the store already has one, and point
@@ -34,6 +74,14 @@
    bin/console doctrine:migrations:migrate
    ```
 
+   The plugin adds three pairs of migrations, one for MySQL and one for PostgreSQL:
+
+   - `Version20261014120000` / `Version20261014120001` delete the cached PayPal access tokens and keep one per payment
+     method (see "The access token is cached for the lifetime PayPal gives it, in one row per payment method");
+   - `Version20261015120000` / `Version20261015120001` add the `sylius_paypal_plugin_webhook_event` table (see
+     "PayPal webhook events are stored, so a duplicate delivery has one effect");
+   - `Version20261104120000` / `Version20261104120001` move the PayPal gateway configs off Payum, as described below.
+
    `Version20261104120000` (MySQL) and `Version20261104120001` (PostgreSQL) set `use_payum` to `false` on every
    PayPal gateway config still on Payum, together with its `use_authorize` key. 2.x always saved `use_authorize` as
    `true`, but it never meant a PayPal authorization; in 3.0 it makes the payment method authorize, so the
@@ -43,6 +91,9 @@
    download has been removed") and store the mode of every PayPal gateway config without the `sandbox` key (see
    "The mode of a PayPal payment method is stored in its gateway config and set by the onboarding"). Keep
    `SYLIUS_PAYPAL_SANDBOX_ENABLED`, or the `sylius_paypal.sandbox` option, as it was in 2.x until they have run.
+   The value is read when the container is compiled, so it must also be set where the cache is built or warmed
+   up, as in a Docker image build; a cache built without it makes the migrations store the default, sandbox, on
+   every PayPal payment method.
 
 1. **Encrypt the PayPal gateway configs.**
 
@@ -110,8 +161,10 @@
    `sylius-paypal:settle-payments` and settles authorized payments" and "PayPal webhook events are stored, so a
    duplicate delivery has one effect".
 
-1. **New Composer requirements:** `symfony/clock`. `phpseclib/phpseclib` is no longer required; require it in your
-   application if your code uses it.
+1. **Review your overrides of the plugin's templates.**
+
+   The admin payment method pages, the create PayPal payment method modal and the shop payment page have changed,
+   and some templates have moved or been removed. See "Templates" and "Removals".
 
 ## Behaviour changes
 
@@ -841,13 +894,8 @@
 
 1. **PayPal webhook events are stored, so a duplicate delivery has one effect.**
 
-   Run the migrations to add the `sylius_paypal_plugin_webhook_event` table:
-
-   ```bash
-   bin/console doctrine:migrations:migrate
-   ```
-
-   It keeps the id of each received webhook event per payment method for
+   The `Version20261015120000` (MySQL) and `Version20261015120001` (PostgreSQL) migrations, run in the "Run the
+   migrations" required action, add the `sylius_paypal_plugin_webhook_event` table. It keeps the id of each received webhook event per payment method for
    `sylius_paypal.webhook_event_retention_days` days (`30` by default). Schedule
    `bin/console sylius-paypal:prune-webhook-events [--days=30]` to remove older ones.
 
