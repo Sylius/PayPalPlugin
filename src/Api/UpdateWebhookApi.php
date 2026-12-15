@@ -19,6 +19,10 @@ use Psr\Http\Message\StreamFactoryInterface;
 
 final readonly class UpdateWebhookApi implements UpdateWebhookApiInterface
 {
+    /**
+     * @deprecated the $baseUrl, $requestFactory and $streamFactory arguments are deprecated since Sylius/PayPalPlugin
+     *             2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private ClientInterface $client,
         private string $baseUrl,

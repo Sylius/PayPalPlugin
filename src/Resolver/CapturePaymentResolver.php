@@ -21,6 +21,10 @@ use Sylius\Component\Core\Model\PaymentMethodInterface;
 
 final readonly class CapturePaymentResolver implements CapturePaymentResolverInterface
 {
+    /**
+     * @deprecated the $payum argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(private Payum $payum)
     {
     }

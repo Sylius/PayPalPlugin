@@ -37,6 +37,11 @@ final readonly class PayPalPaymentPageContextProvider implements PayPalPaymentPa
     /** @deprecated since Sylius/PayPalPlugin 2.2 and will be removed in Sylius/PayPalPlugin 3.0. */
     public const VENMO_COMPONENT = 'venmo-payments';
 
+    /**
+     * @deprecated the $webSdkConfigurationProvider, $localeProcessor, $fundingSourcesConfigurationProvider and
+     *             $eligibleRedirectPaymentSourcesProvider arguments are deprecated since Sylius/PayPalPlugin 2.2.1 and
+     *             will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private WebSdkConfigurationProviderInterface $webSdkConfigurationProvider,
         private UrlGeneratorInterface $router,

@@ -24,6 +24,14 @@ final readonly class ExpressOrderAddressFactory implements ExpressOrderAddressFa
         private AddressFactoryInterface $addressFactory,
         private ?PayPalShippingAddressFactoryInterface $shippingAddressFactory,
     ) {
+        if (null === $this->shippingAddressFactory) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Passing null as $shippingAddressFactory to %s constructor is deprecated and will be prohibited in 3.0',
+                self::class,
+            );
+        }
     }
 
     /** @deprecated since Sylius/PayPalPlugin 2.2 and will be removed in Sylius/PayPalPlugin 3.0. */

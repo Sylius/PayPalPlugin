@@ -76,12 +76,49 @@
 
 ## Deprecations
 
-Everything below will be removed in 3.0:
+Everything below will be removed or required in 3.0:
 
 1. The `mode` hookable of `sylius_admin.payment_method.update.content.form.sections`, its
    `@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig` template and the
    `sylius_paypal.mode_sandbox_description`, `sylius_paypal.mode_production_description` and
    `sylius_paypal.mode_sandbox_go_live` translations.
+1. The constructor arguments below. Passing them triggers nothing, as the plugin passes them itself.
+
+   | Class | Arguments |
+   |---|---|
+   | `Api\AuthorizeClientApi` | `$payPalClient` |
+   | `Api\CreateOrderApi` | `$paymentReferenceNumberProvider`, `$payPalItemDataProvider` |
+   | `Api\GenericApi` | `$requestFactory` |
+   | `Api\UpdateOrderApi` | `$paymentReferenceNumberProvider`, `$payPalItemsDataProvider` |
+   | `Api\UpdateWebhookApi` | `$baseUrl`, `$requestFactory`, `$streamFactory` |
+   | `Api\WebhookApi` | `$baseUrl`, `$requestFactory`, `$streamFactory` |
+   | `Api\WebhookSignatureVerifier` | `$baseUrl` |
+   | `Client\PayPalClient` | `$payPalConfigurationProvider`, `$channelContext`, `$baseUrl`, `$requestTrialsLimit` |
+   | `Controller\AddToCartAction` | `$fundingSourcesConfigurationProvider`, `$expressCheckoutChecker` |
+   | `Controller\CreatePayPalOrderFromCartAction` | `$fundingSourcesConfigurationProvider`, `$expressCheckoutChecker` |
+   | `Controller\PayPalButtonsController` | `$localeContext`, `$payPalConfigurationProvider`, `$localeProcessor`, `$fundingSourcesConfigurationProvider` |
+   | `Controller\RefundPayPalLateCaptureAction` | `$lateCaptureRefundProcessor` |
+   | `Enabler\PayPalPaymentMethodEnabler` | `$client`, `$baseUrl`, `$requestFactory` |
+   | `Listener\PayPalPaymentMethodListener` | `$onboardingInitiator`, `$payPalPaymentMethodProvider`, `$isSandbox` |
+   | `PackageTracking\Processor\ShipmentTrackingProcessor` | `$authorizeClientApi` |
+   | `Processor\PayPalPaymentSettlementProcessor` | `$authorizeClientApi` |
+   | `Provider\EligibleRedirectPaymentSourcesProvider` | `$authorizeClientApi`, `$fundingSourcesConfigurationProvider` |
+   | `Provider\PayPalPaymentPageContextProvider` | `$webSdkConfigurationProvider`, `$localeProcessor`, `$fundingSourcesConfigurationProvider`, `$eligibleRedirectPaymentSourcesProvider` |
+   | `Provider\PersistingWebhookIdProvider` | `$paymentMethodManager` |
+   | `Provider\WebSdkConfigurationProvider` | `$payPalConfigurationProvider`, `$webUrl`, `$sandbox` |
+   | `Provider\WebhookIdProvider` | `$authorizeClientApi`, `$urlGenerator`, `$baseUrl`, `$webhookBaseUrl` |
+   | `Registrar\SellerWebhookEventTypesRegistrar` | `$authorizeClientApi` |
+   | `Registrar\SellerWebhookRegistrar` | `$authorizeClientApi`, `$urlGenerator` |
+   | `Repository\Query\PaypalPaymentQuery` | `$refundableStates` |
+   | `Resolver\CapturePaymentResolver` | `$payum` |
+   | `Twig\PayPalExtension` | `$sandbox`, `$fundingSourcesConfigurationProvider` |
+   | `Verifier\WebhookRequestVerifier` | `$payPalPaymentMethodProvider`, `$authorizeClientApi` |
+
+1. Not passing `$router`, `$shippingCallbackUrlProvider`, `$experienceContextProvider` or `$paymentSourceProvider` to
+   `Factory\PayPalOrderFactory`, `$currentLocaleProvider` to `Provider\ExperienceContextProvider`,
+   `$webhookUrlProvider` to `Provider\WebhookIdProvider` or `Registrar\SellerWebhookRegistrar`, or
+   `$payerActionChecker` to `Twig\PayPalExtension` or `Controller\PayPalPaymentOnErrorAction`, and passing `null` as
+   `$shippingAddressFactory` to `Factory\ExpressOrderAddressFactory`. Each of them triggers a deprecation.
 
 # UPGRADE FROM `2.1` TO `2.2`
 
@@ -896,7 +933,7 @@ The "Without it" column says what happens when a new argument is missing:
 | `Provider\PayPalItemDataProvider` | `PayPalItemFactoryInterface` | builds a factory without a router, so items carry no `url` |
 | `Twig\PayPalExtension` | `PayPalFundingSourcesConfigurationProviderInterface` (deprecated), `ChannelContextInterface`, `WebSdkConfigurationProviderInterface`, `PayerActionCheckerInterface`, `CurrentPayPalLocaleProviderInterface` | the new functions return `false`, `''` or `[]`; no locale resolved |
 | `Manager\PaymentStateManager` | `PayerActionCheckerInterface` | default checker, no deprecation |
-| `Provider\WebhookIdProvider`, `Registrar\SellerWebhookRegistrar` | `WebhookUrlProviderInterface` | default provider, no deprecation |
+| `Provider\WebhookIdProvider`, `Registrar\SellerWebhookRegistrar` | `WebhookUrlProviderInterface` | default provider |
 | `Controller\Webhook\RefundOrderAction` | `WebhookRequestVerifierInterface` | default verifier, no deprecation |
 | `Repository\Query\PaypalPaymentQuery` | settleable states | has a default |
 | `Console\Command\CompletePaidPaymentsCommand` | `PaymentSettlementProcessorInterface` (deprecated) | builds one from the deprecated arguments; given only the repository, settles nothing |

@@ -35,7 +35,7 @@ final readonly class PayPalItemDataProvider implements PayPalItemDataProviderInt
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '2.2',
-                'Not passing a $itemFactory to "%s" constructor is deprecated and will be prohibited in 3.0.',
+                'Not passing a $itemFactory to "%s" constructor is deprecated and will be required in 3.0.',
                 self::class,
             );
         }

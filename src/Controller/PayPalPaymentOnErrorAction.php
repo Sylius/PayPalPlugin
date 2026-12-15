@@ -43,11 +43,19 @@ final readonly class PayPalPaymentOnErrorAction
     ) {
         $this->payerActionChecker = $payerActionChecker ?? new PayerActionChecker();
 
+        if (null === $payerActionChecker) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $payerActionChecker to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
         if (!$this->canCancelPayments()) {
             trigger_deprecation(
                 'sylius/paypal-plugin',
                 '2.2',
-                'Not passing instances of "%s", "%s", "%s" and "%s" as the third to sixth arguments is deprecated and will be prohibited in 3.0.',
+                'Not passing instances of "%s", "%s", "%s" and "%s" as the third to sixth arguments is deprecated and will be required in 3.0.',
                 PaypalPaymentQueryInterface::class,
                 StateMachineInterface::class,
                 OrderProcessorInterface::class,

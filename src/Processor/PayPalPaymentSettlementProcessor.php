@@ -28,6 +28,10 @@ final readonly class PayPalPaymentSettlementProcessor implements PaymentSettleme
 {
     public const LATE_CAPTURE = 'paypal_late_capture';
 
+    /**
+     * @deprecated the $authorizeClientApi argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private CacheAuthorizeClientApiInterface $authorizeClientApi,
         private OrderDetailsApiInterface $orderDetailsApi,

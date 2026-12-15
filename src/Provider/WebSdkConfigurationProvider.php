@@ -17,6 +17,10 @@ use Sylius\Component\Core\Model\ChannelInterface;
 
 final readonly class WebSdkConfigurationProvider implements WebSdkConfigurationProviderInterface
 {
+    /**
+     * @deprecated the $payPalConfigurationProvider, $webUrl and $sandbox arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private PayPalConfigurationProviderInterface $payPalConfigurationProvider,
         private string $webUrl,

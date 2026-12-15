@@ -27,6 +27,10 @@ use Webmozart\Assert\Assert;
 
 final readonly class PayPalPaymentMethodListener
 {
+    /**
+     * @deprecated the $onboardingInitiator, $payPalPaymentMethodProvider and $isSandbox arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private OnboardingInitiatorInterface $onboardingInitiator,
         private UrlGeneratorInterface $urlGenerator,

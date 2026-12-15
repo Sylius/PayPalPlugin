@@ -33,6 +33,10 @@ final class PayPalExtension extends AbstractExtension
 {
     private readonly PayerActionCheckerInterface $payerActionChecker;
 
+    /**
+     * @deprecated the $sandbox and $fundingSourcesConfigurationProvider arguments are deprecated since
+     *             Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private readonly bool $sandbox,
         private readonly ?PayPalFundingSourcesConfigurationProviderInterface $fundingSourcesConfigurationProvider = null,
@@ -43,6 +47,14 @@ final class PayPalExtension extends AbstractExtension
     ) {
         $this->payerActionChecker = $payerActionChecker ?? new PayerActionChecker();
 
+        if (null === $payerActionChecker) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $payerActionChecker to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
         if (null === $this->channelContext) {
             trigger_deprecation(
                 'sylius/paypal-plugin',

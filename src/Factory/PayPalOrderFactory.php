@@ -40,6 +40,39 @@ final readonly class PayPalOrderFactory implements PayPalOrderFactoryInterface
     ) {
         $this->experienceContextProvider = $experienceContextProvider ?? new ExperienceContextProvider();
         $this->paymentSourceProvider = $paymentSourceProvider ?? new PayPalPaymentSourceProvider();
+
+        if (null === $this->router) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $router to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
+        if (null === $this->shippingCallbackUrlProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $shippingCallbackUrlProvider to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
+        if (null === $experienceContextProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $experienceContextProvider to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
+        if (null === $paymentSourceProvider) {
+            trigger_deprecation(
+                'sylius/paypal-plugin',
+                '2.2.1',
+                'Not passing $paymentSourceProvider to %s constructor is deprecated and will be required in 3.0',
+                self::class,
+            );
+        }
     }
 
     public function create(

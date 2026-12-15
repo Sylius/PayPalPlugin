@@ -20,6 +20,10 @@ use Sylius\PayPalPlugin\Model\PayPalGatewayConfig;
 
 final readonly class PersistingWebhookIdProvider implements WebhookIdProviderInterface
 {
+    /**
+     * @deprecated the $paymentMethodManager argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed
+     *             in Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private WebhookIdProviderInterface $webhookIdProvider,
         private ObjectManager $paymentMethodManager,

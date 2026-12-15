@@ -28,7 +28,7 @@ final class LocaleProcessor implements LocaleProcessorInterface
                 'sylius/paypal-plugin',
                 '1.7',
                 sprintf(
-                    'Not passing an instance of "%s" is deprecated and will be prohibited in 3.0',
+                    'Not passing an instance of "%s" is deprecated and will be required in 3.0',
                     SupportedLocaleResolverInterface::class,
                 ),
             );

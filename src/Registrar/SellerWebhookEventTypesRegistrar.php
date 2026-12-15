@@ -24,6 +24,10 @@ use Sylius\PayPalPlugin\Provider\WebhookUrlProviderInterface;
 
 final readonly class SellerWebhookEventTypesRegistrar implements SellerWebhookEventTypesRegistrarInterface
 {
+    /**
+     * @deprecated the $authorizeClientApi argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private WebhookIdProviderInterface $webhookIdProvider,
         private CacheAuthorizeClientApiInterface $authorizeClientApi,

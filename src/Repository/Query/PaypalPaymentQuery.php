@@ -23,7 +23,12 @@ use Sylius\PayPalPlugin\Exception\PaymentNotFoundException;
 
 final class PaypalPaymentQuery implements PaypalPaymentQueryInterface, SettleablePaypalPaymentQueryInterface
 {
-    /** @param PaymentRepositoryInterface<PaymentInterface>&EntityRepository $paymentRepository */
+    /**
+     * @param PaymentRepositoryInterface<PaymentInterface>&EntityRepository $paymentRepository
+     *
+     * @deprecated the $refundableStates argument is deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in
+     *             Sylius/PayPalPlugin 3.0.
+     */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly PaymentRepositoryInterface&EntityRepository $paymentRepository,
