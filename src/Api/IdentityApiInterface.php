@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sylius\PayPalPlugin\Api;
 
+/** @deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0. */
 interface IdentityApiInterface
 {
     public function generateToken(string $token): string;

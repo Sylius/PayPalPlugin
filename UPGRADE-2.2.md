@@ -82,6 +82,11 @@ Everything below will be removed in 3.0:
    `@SyliusPayPalPlugin/admin/payment_method/form/sections/mode.html.twig` template and the
    `sylius_paypal.mode_sandbox_description`, `sylius_paypal.mode_production_description` and
    `sylius_paypal.mode_sandbox_go_live` translations.
+1. The classes deprecated since 1.7: `Provider\PaymentProvider` (`sylius_paypal.provider.payment`) and
+   `Processor\PayPalAddressProcessor` (`sylius_paypal.processor.paypal_address`) with their interfaces, and
+   `Resolver\PayPalDefaultPaymentMethodResolver` (`sylius_paypal.resolver.payment_method.paypal`).
+1. `Api\IdentityApi` with its interface (`sylius_paypal.api.identity`) and `Provider\FlashBagProvider`. Take the
+   `flashes` bag from the session of `RequestStack` instead.
 
 # UPGRADE FROM `2.1` TO `2.2`
 

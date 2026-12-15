@@ -15,6 +15,7 @@ namespace Sylius\PayPalPlugin\Api;
 
 use Sylius\PayPalPlugin\Client\PayPalClientInterface;
 
+/** @deprecated since Sylius/PayPalPlugin 2.2.1 and will be removed in Sylius/PayPalPlugin 3.0. */
 final readonly class IdentityApi implements IdentityApiInterface
 {
     public function __construct(private PayPalClientInterface $client)
