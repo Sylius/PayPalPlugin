@@ -1166,7 +1166,8 @@
     public function __construct(
    -    private OnboardingInitiatorInterface $onboardingInitiator,
         private UrlGeneratorInterface $urlGenerator,
-        private RequestStack $flashBagOrRequestStack,
+   -    private RequestStack $flashBagOrRequestStack,
+   +    private RequestStack $requestStack,
    -    private PayPalPaymentMethodProviderInterface $payPalPaymentMethodProvider,
    -    private bool $isSandbox = false,
     ) {
@@ -1678,6 +1679,12 @@
    |---|---|
    | `Sylius\PayPalPlugin\Provider\PaymentProvider` and its interface (`sylius_paypal.provider.payment`) | `Sylius\PayPalPlugin\Repository\Query\PaypalPaymentQueryInterface` |
    | `Sylius\PayPalPlugin\Processor\PayPalAddressProcessor` and its interface (`sylius_paypal.processor.paypal_address`) | none |
+   | `Sylius\PayPalPlugin\Provider\FlashBagProvider` | the `flashes` bag of the session, from `RequestStack::getSession()` |
+
+   The `$flashBagOrRequestStack` argument of `Sylius\PayPalPlugin\Controller\CancelPayPalOrderAction`,
+   `Sylius\PayPalPlugin\Controller\PayPalPaymentOnErrorAction` and
+   `Sylius\PayPalPlugin\Listener\PayPalPaymentMethodListener` has been renamed to `$requestStack`. Update it if your
+   service definitions or code pass it as a named argument.
 
    `Sylius\PayPalPlugin\Controller\CancelPayPalOrderAction` takes only the `RequestStack`:
 
@@ -1685,7 +1692,8 @@
     public function __construct(
    -    private ?PaymentProviderInterface $paymentProvider,
    -    private ?OrderRepositoryInterface $orderRepository,
-        private RequestStack $flashBagOrRequestStack,
+   -    private RequestStack $flashBagOrRequestStack,
+   +    private RequestStack $requestStack,
     )
    ```
 
