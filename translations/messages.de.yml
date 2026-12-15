@@ -138,4 +138,4 @@ sylius_paypal:
     us_only: 'Nur USA'
     venmo: 'Venmo'
     venmo_enabled: 'Venmo aktivieren'
-    wallets: 'Wallets'
+    wallets: 'Digitale Wallets'
