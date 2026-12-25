@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Tests\Sylius\PayPalPlugin\Unit\Client;
 
 use Nyholm\Psr7\Factory\Psr17Factory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -269,17 +270,38 @@ final class PayPalClientTest extends TestCase
         self::assertSame('TRACKING-ID', $this->headersOfNextGetRequest()['PayPal-Partner-Attribution-Id'] ?? null);
     }
 
-    public function test_it_keeps_talking_to_paypal_when_the_payment_method_has_no_partner_attribution_id(): void
+    public function test_it_attributes_requests_to_the_default_partner_when_the_payment_method_has_no_partner_attribution_id(): void
     {
         $paymentMethod = $this->createMock(PaymentMethodInterface::class);
         $paymentMethod->method('getGatewayConfig')->willReturn($this->createConfiguredStub(GatewayConfigInterface::class, ['getConfig' => ['sandbox' => true]]));
-        $this->logger->expects(self::once())->method('warning');
+        $this->logger->expects(self::never())->method('warning');
         $this->paymentMethod = $paymentMethod;
 
         $headers = $this->headersOfNextGetRequest();
 
-        self::assertArrayNotHasKey('PayPal-Partner-Attribution-Id', $headers);
+        self::assertSame('Sylius_MP_PPCP', $headers['PayPal-Partner-Attribution-Id'] ?? null);
         self::assertSame('Bearer TOKEN', $headers['Authorization']);
+    }
+
+    #[DataProvider('orderEndpoints')]
+    public function test_it_attributes_live_order_requests_even_when_the_payment_method_has_no_partner_attribution_id(string $url): void
+    {
+        $paymentMethod = $this->createMock(PaymentMethodInterface::class);
+        $paymentMethod->method('getGatewayConfig')->willReturn($this->createConfiguredStub(GatewayConfigInterface::class, ['getConfig' => ['sandbox' => false]]));
+        $this->uuidProvider->method('provide')->willReturn('REQUEST_ID');
+
+        $headers = $this->headersOfNextRequest(fn () => $this->payPalClient->post($paymentMethod, $url));
+
+        self::assertSame('Sylius_MP_PPCP', $headers['PayPal-Partner-Attribution-Id'] ?? null);
+        self::assertSame('Bearer TOKEN', $headers['Authorization']);
+        self::assertSame('REQUEST_ID', $headers['PayPal-Request-Id']);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function orderEndpoints(): iterable
+    {
+        yield 'create order' => ['v2/checkout/orders'];
+        yield 'capture order' => ['v2/checkout/orders/123123/capture'];
     }
 
     public function test_it_identifies_a_post_request_with_a_fresh_request_id(): void
