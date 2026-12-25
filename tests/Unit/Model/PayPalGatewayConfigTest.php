@@ -36,6 +36,14 @@ final class PayPalGatewayConfigTest extends TestCase
         self::assertSame('PARTNER_ATTRIBUTION_ID', $config->partnerAttributionId());
     }
 
+    public function test_it_uses_the_default_partner_attribution_id_when_the_gateway_has_no_non_blank_value(): void
+    {
+        self::assertSame('Sylius_MP_PPCP', PayPalGatewayConfig::fromArray([])->partnerAttributionId());
+        self::assertSame('Sylius_MP_PPCP', PayPalGatewayConfig::fromArray(['partner_attribution_id' => null])->partnerAttributionId());
+        self::assertSame('Sylius_MP_PPCP', PayPalGatewayConfig::fromArray(['partner_attribution_id' => ''])->partnerAttributionId());
+        self::assertSame('Sylius_MP_PPCP', PayPalGatewayConfig::fromArray(['partner_attribution_id' => '   '])->partnerAttributionId());
+    }
+
     public function test_it_reads_the_config_off_a_gateway_config(): void
     {
         $gatewayConfig = $this->createStub(GatewayConfigInterface::class);

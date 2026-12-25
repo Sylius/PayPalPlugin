@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sylius\PayPalPlugin\Model;
 
 use Sylius\Component\Payment\Model\GatewayConfigInterface;
+use Sylius\PayPalPlugin\DependencyInjection\SyliusPayPalExtension;
 use Webmozart\Assert\Assert;
 
 final readonly class PayPalGatewayConfig
@@ -90,7 +91,11 @@ final readonly class PayPalGatewayConfig
 
     public function partnerAttributionId(): string
     {
-        return $this->required(self::PARTNER_ATTRIBUTION_ID);
+        $partnerAttributionId = $this->optional(self::PARTNER_ATTRIBUTION_ID);
+
+        return null !== $partnerAttributionId && '' !== trim($partnerAttributionId)
+            ? $partnerAttributionId
+            : SyliusPayPalExtension::PARTNER_ATTRIBUTION_ID;
     }
 
     public function hasPartnerAttributionId(): bool
