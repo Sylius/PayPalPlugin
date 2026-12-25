@@ -44,6 +44,19 @@ final class WebSdkConfigurationProviderTest extends TestCase
     }
 
     #[Test]
+    public function it_uses_the_default_partner_attribution_id_when_the_live_gateway_does_not_store_one(): void
+    {
+        $gatewayConfig = new GatewayConfig();
+        $gatewayConfig->setConfig(['client_id' => 'CLIENT_ID', 'sandbox' => false]);
+        $paymentMethod = new PaymentMethod();
+        $paymentMethod->setGatewayConfig($gatewayConfig);
+
+        $config = $this->createProvider(null)->getInstanceConfig($paymentMethod, 'checkout');
+
+        self::assertSame('Sylius_MP_PPCP', $config['partnerAttributionId']);
+    }
+
+    #[Test]
     public function it_builds_the_instance_config_with_the_given_components(): void
     {
         $config = $this->createProvider(null)->getInstanceConfig($this->paymentMethod(), 'checkout', ['paypal-payments', 'card-fields']);
